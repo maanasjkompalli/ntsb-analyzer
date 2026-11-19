@@ -1,0 +1,127 @@
+# Decisions
+
+Every project decision so far, with the reason behind it. Add new entries at the bottom; if a
+decision is reversed, mark the old entry **Superseded by D-NN** rather than deleting it.
+
+## Scope and data
+
+**D-01. Data source: the NTSB bulk database (`avall.mdb`).**
+The NTSB's monthly-refreshed Access database has every table we need (events, aircraft,
+narratives, coded findings, event sequence, code dictionaries) in one download.
+`data.ntsb.gov` was added to the cloud dev environment's network allowlist to reach it.
+
+**D-02. v1 covers accidents from 2008 onward.**
+Post-2008 reports use one consistent findings coding system. Pre-2008 data uses a different
+cause/factor system; adding it later means building a crosswalk into the same categories.
+
+## Architecture
+
+**D-03. Medallion architecture: bronze → silver → gold.**
+Bronze is raw and unchanged (re-processable), silver is cleaned and joined, gold is ready to
+query. It's the standard Databricks pattern and keeps every layer reproducible from the one below.
+
+**D-04. Spark with Python for ETL; Parquet/Delta for storage.**
+Matches the Databricks target. Delta is Parquet plus a transaction log, so files stay Parquet.
+
+**D-05. Run Spark locally first, deploy to Databricks later.**
+No Databricks workspace yet. Local PySpark + Delta mirrors Unity Catalog `catalog.schema.table`
+naming, and `conf/{local,databricks}.yaml` makes the move a config change plus a Databricks
+Asset Bundle (`databricks.yml`).
+
+**D-06. Bronze: export each Access table with `mdb-export`, write to Parquet/Delta unchanged.**
+Adds only `_ingest_ts` and `_source_file`. Re-runs are idempotent per monthly file.
+
+## Silver: joins and code normalization
+
+**D-07. Join grain is `(ev_id, Aircraft_Key)`; event-level fields join on `ev_id` only.**
+One event can involve several aircraft (e.g. a midair collision). Joining aircraft-level tables
+on `ev_id` alone cross-attaches one aircraft's findings and engine count to the other,
+double-counting causes and mislabeling single- vs multi-engine.
+
+**D-08. "Normalize the codes" means five steps:**
+1. Decode numeric hierarchical finding codes to readable text via the NTSB code dictionary.
+2. Roll up hundreds of leaf codes into a dozen or so categories (e.g. `pilot_skill`,
+   `aircraft_powerplant`, `weather`, `maintenance`), because leaf codes are too sparse to count.
+3. Keep the cause (`C`) vs contributing-factor (`F`) flag separate.
+4. Map NTSB phase-of-flight and weather codes onto the exact label set the LLM chooses from, so
+   both sides of the eval share one vocabulary.
+5. (Later, with pre-2008 data) crosswalk the old coding system into the same categories.
+
+## LLM extraction
+
+**D-09. Extraction is a Spark job between silver and gold, not a separate system.**
+Each narrative goes to the model with a fixed prompt and a required JSON schema: phase of flight,
+weather, engine count, contributing factors (each with an evidence quote), and confidence.
+Results land in `silver.extractions` with `model`, `prompt_version` and `input_hash`, so
+unchanged narratives are skipped on re-runs and prompt versions can be compared.
+
+**D-10. Extract from the factual narrative (`narr_accp`) only.**
+The probable-cause text (`narr_cause`) and all NTSB coded fields are off limits for extraction and
+eval: they're written from the same findings we score against, so reading them is reading the
+answer key. Enforced by a fixed input-column list plus a unit test that fails if `narr_cause` or
+a coded field reaches the prompt.
+
+**D-11. Flag leakage inside the factual narrative too.**
+Silver sets `leak_flag` on `narr_accp` rows containing probable-cause or findings language
+("probable cause", "the NTSB determines", ...). The eval reports metrics with and without them.
+
+**D-12. Tune on a stratified sample (~1–2k accidents) before the full run.**
+Cheap iteration on the prompt. The bulk run can use the Message Batches API (cheaper, async).
+
+**D-13. Model providers: Anthropic (default) and Ollama (local), switchable.**
+One `LLMProvider` interface (`complete_json(prompt, schema)`); select with
+`NTSB_LLM_PROVIDER=anthropic|ollama`. Anthropic gives the best quality. Ollama allows offline use,
+and the eval can compare the two. API keys come from env/secrets and are never committed.
+
+## Eval
+
+**D-14. Phase of flight: accuracy, per-class precision/recall, and a confusion matrix.**
+Rows are NTSB phase, columns are model phase. Off-diagonal cells show which phases get confused
+(e.g. approach vs landing), which tells us whether to fix the prompt or merge classes.
+
+**D-15. Causes are multi-label: per-category precision/recall/F1, causes and factors scored separately.**
+Precision: when the model names a cause, how often it's right. Recall: of the accidents where the
+NTSB names it, how many the model caught.
+
+**D-16. Review a sample of 50 disagreements by hand.**
+Sometimes the NTSB coding, not the model, is the odd one out.
+
+**D-17. Eval visuals live in the Streamlit app's "Eval" tab.**
+A confusion-matrix heatmap and a per-category precision/recall bar chart.
+
+## Gold and Q&A
+
+**D-18. Every cited report links to its NTSB report page (`report_url`).**
+Built from the NTSB number. The exact CAROL URL format gets verified against real data before use.
+
+**D-19. Q&A is a source-controlled Streamlit app (`app/`), separate from the Spark jobs.**
+The model turns the question into validated filters and writes the final answer. The counts
+always come from the data, never from the model.
+
+**D-20. The app reads gold Parquet with pandas, not Spark or DuckDB.**
+Gold tables are small and pre-aggregated, so pandas is enough and starts instantly with no JVM.
+DuckDB was considered and dropped as an unnecessary extra tool.
+
+**D-21. No vector search in v1; FAISS similarity search is phase 2.**
+For coded questions ("single-engine, landing"), the structured filters already select the right
+reports to cite. Embeddings + FAISS come later for free-text questions the codes don't capture
+("distracted by a passenger").
+
+**D-22. Offline mode is supported.**
+With gold Parquet built and the Ollama model downloaded, the app runs without internet. Ingest,
+the Anthropic provider, and opening report links still need a connection.
+
+## Process
+
+**D-23. Atomic commits, each reviewed before it's made.**
+One logical change per commit, with its tests, leaving the repo working. Before every commit:
+stage only that change, show `git diff --staged` plus the message, and wait for explicit approval.
+Approving one commit doesn't approve the next.
+
+**D-24. Data and generated files are never committed.**
+`.mdb`, `.zip`, Parquet, Spark output, indexes and secrets are gitignored.
+
+**D-25. GitHub repo `maanasjkompalli/ntsb-analyzer`, private for now; default branch `main`.**
+
+**D-26. Development continues locally in VS Code with the Claude Code extension.**
+`CLAUDE.md` carries the working rules; `docs/PLAN.md` and this file carry the context.

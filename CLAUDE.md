@@ -1,0 +1,28 @@
+# CLAUDE.md
+
+NTSB accident report analyzer: Spark medallion pipeline (bronze → silver → gold) + LLM extraction
++ eval against NTSB coded causes + Streamlit Q&A with cited reports.
+
+Read `docs/PLAN.md` (what we're building, build order) and `docs/DECISIONS.md` (why) before
+starting work. Record any new decision as the next `D-NN` entry in `docs/DECISIONS.md`.
+
+## Rules
+
+- **Commits:** atomic, one logical change each, with its tests, leaving the repo working.
+  Before every commit, stage only that change, show the user `git diff --staged` and the proposed
+  message, and **wait for an explicit yes**. Approving one commit doesn't approve the next.
+- **No answer leakage:** extraction prompts get the factual narrative (`narr_accp`) only. Never
+  pass `narr_cause` (probable cause) or any NTSB coded field to the model during extraction or eval.
+- **Join grain:** aircraft-level tables join on `(ev_id, Aircraft_Key)`; event-level on `ev_id`.
+- **Numbers come from data:** in Q&A, counts and rankings are computed with pandas over gold
+  tables; the model only plans the query and writes the answer with citations + `report_url` links.
+- **Never commit** data files (`.mdb`, `.zip`, Parquet, Spark output, indexes) or secrets.
+
+## Commands
+
+```bash
+pip install -e ".[dev]"   # install
+pytest                    # tests
+```
+
+Requires Java 17 (Spark) and `mdbtools` (reads the NTSB Access database).
