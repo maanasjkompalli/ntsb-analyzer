@@ -151,3 +151,20 @@ Fixtures are a handful of rows per table, kept as small text files (CSV/JSON) un
 leakage language, a pre-2008 event to filter out). NTSB data is public, so real rows may be used.
 These are the one exception to D-24. The `access-parser` check from D-28 and every full
 bronze → gold run happen on Databricks.
+
+**D-30. `access-parser` passed verification on the real `avall.mdb`; keep it (closes D-28's check).**
+Run on Free Edition serverless, 2026-11-19, `access-parser==0.0.6`, `avall.mdb` 564 MB:
+all 20 tables read with no errors or ragged columns in about 3 minutes. `events` has 31,453 rows
+with unique `ev_id` and dates 2008-01-01 to 2026-10-28. `aircraft`, `narratives` and `Findings`
+are unique on `(ev_id, Aircraft_Key)` with no orphans, and 548 events have more than one aircraft.
+Memo fields are intact: the longest `narr_accp` (79,256 chars) is complete, there are no
+replacement characters, and long narratives that end without a period end in curly quotes,
+figure captions or placeholder text in the source. Pin the version, since it's a 0.0.x library.
+Source-data facts for silver to handle:
+- `narr_accp` is empty for 4,211 narrative rows (about 40% of 2020+ accidents, rare before
+  2018), and 3,232 events have no narrative row at all. Extraction covers only accidents with a
+  factual narrative, and the eval reports that coverage.
+- `Findings.Cause_Factor` is `C` or `F` for 43,520 rows, blank for 8,314 and null for 21,537.
+- `Occurrences` and `seq_of_events` are empty; phase of flight comes from
+  `Events_Sequence.phase_no`.
+- Some narratives contain stub "place holder" sections.
