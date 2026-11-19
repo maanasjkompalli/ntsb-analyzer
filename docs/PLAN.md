@@ -91,7 +91,7 @@ ntsb-analyzer/
 
 ## Build order
 1. ~~Network access + repo scaffold + tests harness~~ (done). Local Spark/Delta setup.
-2. Bronze ingest of `avall.mdb` with `access-parser` (verify it against the real file first; D-28).
+2. Bronze ingest of `avall.mdb` with `access-parser` (verify it against the real file on Databricks first; D-28). Build it locally against `tests/fixtures/` (D-29).
 3. Silver tables + code normalization (inspect the actual dictionary tables first).
 4. Extraction on a ~1–2k sample → eval metrics + confusion matrix.
 5. Gold tables + report URLs.

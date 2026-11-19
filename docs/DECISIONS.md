@@ -143,3 +143,11 @@ first costs extra local disk. `access-parser` installs with pip and imports on s
 local and Databricks share one bronze code path with no system dependency. It is a small, young
 library (0.0.x), so the bronze step first verifies it against the real `avall.mdb`: every table
 we need reads, and row counts and a spot check of values look right.
+
+**D-29. Develop and test locally against small fixtures; full-data runs happen on Databricks.**
+Local disk is too tight for the full `avall.mdb`, and fixtures keep tests fast and deterministic.
+Fixtures are a handful of rows per table, kept as small text files (CSV/JSON) under
+`tests/fixtures/`, chosen to cover the edge cases (e.g. a multi-aircraft event, a narrative with
+leakage language, a pre-2008 event to filter out). NTSB data is public, so real rows may be used.
+These are the one exception to D-24. The `access-parser` check from D-28 and every full
+bronze → gold run happen on Databricks.

@@ -17,6 +17,9 @@ starting work. Record any new decision as the next `D-NN` entry in `docs/DECISIO
 - **Numbers come from data:** in Q&A, counts and rankings are computed with pandas over gold
   tables; the model only plans the query and writes the answer with citations + `report_url` links.
 - **Never commit** data files (`.mdb`, `.zip`, Parquet, Spark output, indexes) or secrets.
+  Exception: small text fixtures (CSV/JSON, a handful of rows) under `tests/fixtures/`.
+- **Local = fixtures, Databricks = full data.** Develop and test locally against fixtures; run the
+  full `avall.mdb` pipeline on Databricks.
 
 ## Commands
 
