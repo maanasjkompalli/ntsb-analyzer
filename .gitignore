@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Data and generated artifacts (never committed)
+data/*
+!data/.gitkeep
+*.mdb
+*.zip
+*.parquet
+spark-warehouse/
+metastore_db/
+derby.log
+*.faiss
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

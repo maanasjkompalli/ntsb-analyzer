@@ -1,0 +1,13 @@
+# Local run: PySpark + Delta Lake, paths mirror Unity Catalog catalog.schema.table naming.
+env: local
+storage_root: ./data
+catalog: ntsb
+schemas:
+  bronze: bronze
+  silver: silver
+  gold: gold
+source:
+  avall_url: https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=avall.zip
+  min_year: 2008
+llm:
+  provider: anthropic   # anthropic | ollama (override with NTSB_LLM_PROVIDER)

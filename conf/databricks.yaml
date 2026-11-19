@@ -1,0 +1,12 @@
+# Databricks run (later): tables live in Unity Catalog.
+env: databricks
+catalog: ntsb
+schemas:
+  bronze: bronze
+  silver: silver
+  gold: gold
+source:
+  avall_url: https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=avall.zip
+  min_year: 2008
+llm:
+  provider: anthropic

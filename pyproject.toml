@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ntsb-analyzer"
+version = "0.1.0"
+description = "Medallion pipeline over NTSB aviation accident data with LLM extraction, evaluation, and cited Q&A."
+requires-python = ">=3.10"
+dependencies = [
+    "pyspark==3.5.3",
+    "delta-spark==3.2.1",
+    "pyarrow",
+    "pandas",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic", "requests"]
+app = ["streamlit"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
