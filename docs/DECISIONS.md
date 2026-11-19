@@ -29,6 +29,7 @@ naming, and `conf/{local,databricks}.yaml` makes the move a config change plus a
 Asset Bundle (`databricks.yml`).
 
 **D-06. Bronze: export each Access table with `mdb-export`, write to Parquet/Delta unchanged.**
+**Superseded by D-28** (the reader changes; the rest of this entry still holds).
 Adds only `_ingest_ts` and `_source_file`. Re-runs are idempotent per monthly file.
 
 ## Silver: joins and code normalization
@@ -125,3 +126,20 @@ Approving one commit doesn't approve the next.
 
 **D-26. Development continues locally in VS Code with the Claude Code extension.**
 `CLAUDE.md` carries the working rules; `docs/PLAN.md` and this file carry the context.
+
+## Databricks
+
+**D-27. Target Databricks Free Edition (serverless only); probe confirmed it can run the pipeline.**
+A probe notebook run on Free Edition serverless (2026-11-19) found: `data.ntsb.gov` and the
+`avall.zip` download (~97 MB) are reachable; `api.anthropic.com` is reachable, so extraction can
+call Claude from Spark; PyPI works, so `%pip install` works. There is no root (`sudo` needs a
+password), so system packages like `mdbtools` can't be installed. Serverless also means Spark
+Connect APIs only: DataFrame code, no RDDs, `sparkContext`, or Maven/JAR libraries in notebooks,
+and Delta is built in (`configure_spark_with_delta_pip` is local-only). Ollama stays local-only.
+
+**D-28. Read the Access database with `access-parser` (pure Python) in every environment.**
+`mdbtools` can't be installed on Databricks serverless (D-27), and exporting every table to CSV
+first costs extra local disk. `access-parser` installs with pip and imports on serverless, so
+local and Databricks share one bronze code path with no system dependency. It is a small, young
+library (0.0.x), so the bronze step first verifies it against the real `avall.mdb`: every table
+we need reads, and row counts and a spot check of values look right.

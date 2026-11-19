@@ -11,7 +11,7 @@ NTSB `avall.mdb` (Access DB, monthly-refreshed, 2008→present; `Pre2008.mdb` ho
 **v1 scope: 2008+ accidents only.** That era uses one consistent findings coding system; pre-2008 uses a different system (see normalization).
 
 ## Layers
-**Bronze** (`bronze.*`): download zip → `mdb-export` each table to CSV → Spark writes raw Parquet/Delta, unchanged, plus `_ingest_ts` and `_source_file`. Re-runs are idempotent per monthly file.
+**Bronze** (`bronze.*`): download zip → read each table with `access-parser` (pure Python, works locally and on Databricks serverless) → Spark writes raw Parquet/Delta, unchanged, plus `_ingest_ts` and `_source_file`. Re-runs are idempotent per monthly file.
 
 **Silver** (`silver.*`): typed, deduped, joined on `ev_id`/`Aircraft_Key`.
 - `silver.events`, `silver.aircraft`, `silver.narratives`
@@ -91,7 +91,7 @@ ntsb-analyzer/
 
 ## Build order
 1. ~~Network access + repo scaffold + tests harness~~ (done). Local Spark/Delta setup.
-2. Bronze ingest of `avall.mdb` (install `mdbtools`).
+2. Bronze ingest of `avall.mdb` with `access-parser` (verify it against the real file first; D-28).
 3. Silver tables + code normalization (inspect the actual dictionary tables first).
 4. Extraction on a ~1–2k sample → eval metrics + confusion matrix.
 5. Gold tables + report URLs.

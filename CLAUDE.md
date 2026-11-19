@@ -25,4 +25,8 @@ pip install -e ".[dev]"   # install
 pytest                    # tests
 ```
 
-Requires Java 17 (Spark) and `mdbtools` (reads the NTSB Access database).
+Requires Java 17 (Spark). The NTSB Access database is read with `access-parser` (pure Python,
+no system install), so the same bronze code runs locally and on Databricks serverless.
+
+Databricks target is Free Edition (serverless): use DataFrame/Spark Connect APIs only, no RDDs,
+`sparkContext`, or JVM access. CLI profile: `maanasjkompalli`.
