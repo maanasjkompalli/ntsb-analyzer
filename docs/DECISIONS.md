@@ -168,3 +168,20 @@ Source-data facts for silver to handle:
 - `Occurrences` and `seq_of_events` are empty; phase of flight comes from
   `Events_Sequence.phase_no`.
 - Some narratives contain stub "place holder" sections.
+
+**D-31. Land each raw `avall.zip` in a Unity Catalog Volume before bronze reads it.**
+The NTSB publishes bulk data only as the monthly Access file; there is no database to connect
+to, so `access-parser` is just the file reader, and the data store is Delta in Unity Catalog.
+Bronze first copies the download to `/Volumes/ntsb/bronze/raw/` under a dated name (e.g.
+`avall_2026-11.zip`), then reads from there. Every bronze table can then be rebuilt from the
+exact file it came from, `_source_file` points to a file that still exists, and re-runs skip a
+file that is already landed and ingested. Locally, the landing directory is under `./data/`.
+
+**D-32. Set up the Databricks Asset Bundle right after `write_bronze`, not at the end.**
+Supersedes the "later" timing in D-05. A minimal `databricks.yml` with one serverless job and a
+bronze task goes in as soon as bronze can write; each later layer adds one task to the same job
+(`bronze → silver → extract → gold → eval`). Bronze then runs end to end on the full data as a
+real job from the start, and Databricks-only problems (Spark Connect limits, packaging, secrets)
+show up one layer at a time. The package ships as a wheel built by the bundle; the Anthropic key
+comes from a Databricks secret scope. Deploy with `databricks bundle deploy -t dev`, run with
+`databricks bundle run`.
