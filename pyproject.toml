@@ -13,6 +13,7 @@ dependencies = [
     "pyarrow",
     "pandas",
     "pyyaml",
+    "access-parser==0.0.6",  # pinned: 0.0.x library, verified on avall.mdb (D-30)
 ]
 
 [project.optional-dependencies]
