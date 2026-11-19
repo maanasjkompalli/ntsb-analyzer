@@ -47,4 +47,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Spark requires Java 11 or 17. Data files are downloaded at run time and are not committed.
+Requires Java 17 (Spark) and `mdbtools` (reads the NTSB Access database). On macOS:
+`brew install openjdk@17 mdbtools`, then set `JAVA_HOME` to
+`/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home` (Homebrew doesn't link it).
+Data files are downloaded at run time and are not committed.
