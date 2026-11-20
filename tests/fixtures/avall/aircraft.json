@@ -1,0 +1,746 @@
+{
+ "Aircraft_Key": [
+  1,
+  2,
+  1,
+  1,
+  1,
+  1
+ ],
+ "cert_max_gr_wt": [
+  2400,
+  1960,
+  null,
+  4961,
+  1601,
+  2095
+ ],
+ "fc_seats": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  1
+ ],
+ "cc_seats": [
+  null,
+  null,
+  null,
+  1,
+  null,
+  null
+ ],
+ "pax_seats": [
+  null,
+  null,
+  null,
+  5,
+  2,
+  1
+ ],
+ "total_seats": [
+  4,
+  2,
+  4,
+  6,
+  null,
+  2
+ ],
+ "num_eng": [
+  1,
+  1,
+  null,
+  1,
+  1,
+  1
+ ],
+ "date_last_insp": [
+  "2007-04-01 00:00:00",
+  "2007-01-01 00:00:00",
+  null,
+  "2008-01-07 00:00:00",
+  "2014-10-05 00:00:00",
+  "2020-05-27 00:00:00"
+ ],
+ "afm_hrs_last_insp": [
+  75.0,
+  null,
+  null,
+  11.0,
+  null,
+  null
+ ],
+ "afm_hrs": [
+  2865.0,
+  340.0,
+  null,
+  4983.0,
+  3315.0,
+  912.0
+ ],
+ "dprt_time": [
+  2200,
+  2230,
+  55,
+  1105,
+  null,
+  null
+ ],
+ "phase_flt_spec": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "lchg_date": [
+  "2020-09-25 18:05:31",
+  "2020-09-25 18:05:31",
+  "2020-09-25 18:06:16",
+  "2024-07-09 17:38:46",
+  "2020-09-25 14:31:13",
+  "2021-09-20 18:28:34"
+ ],
+ "rwy_len": [
+  2700,
+  2700,
+  2701,
+  null,
+  null,
+  3500
+ ],
+ "rwy_width": [
+  45,
+  45,
+  60,
+  null,
+  null,
+  150
+ ],
+ "acft_year": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  2000
+ ],
+ "commercial_space_flight": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "unmanned": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "ifr_equipped_cert": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "elt_mounted_aircraft": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true
+ ],
+ "elt_connected_antenna": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true
+ ],
+ "ev_id": [
+  "20080107X00026",
+  "20080107X00026",
+  "20080208X00158",
+  "20080421X00524",
+  "20150102X22749",
+  "20210104102483"
+ ],
+ "regis_no": [
+  "N8037W",
+  "N15EX",
+  "N140FT",
+  "N213EH",
+  "N2841N",
+  "N52NL"
+ ],
+ "ntsb_no": [
+  "SEA08LA057A",
+  "SEA08LA057B",
+  "OPS08IA006",
+  "ANC08FA053",
+  "WPR15CA073",
+  "WPR21LA076"
+ ],
+ "acft_missing": [
+  "N",
+  "N",
+  "N",
+  "N",
+  "N",
+  "N"
+ ],
+ "far_part": [
+  "091",
+  "091",
+  "091",
+  "135",
+  "091",
+  "091"
+ ],
+ "flt_plan_filed": [
+  "NONE",
+  "NONE",
+  "VFR",
+  "CVFR",
+  "NONE",
+  "NONE"
+ ],
+ "flight_plan_activated": [
+  null,
+  null,
+  "N",
+  null,
+  null,
+  "N"
+ ],
+ "damage": [
+  "MINR",
+  "SUBS",
+  "MINR",
+  "SUBS",
+  "SUBS",
+  "SUBS"
+ ],
+ "acft_fire": [
+  "NONE",
+  "NONE",
+  "NONE",
+  "NONE",
+  "NONE",
+  "NONE"
+ ],
+ "acft_expl": [
+  "NONE",
+  "NONE",
+  "NONE",
+  "NONE",
+  "NONE",
+  "NONE"
+ ],
+ "acft_make": [
+  "PIPER",
+  "Barnard/Stancil",
+  "Piper",
+  "EUROCOPTER",
+  "CESSNA",
+  "EXTRA FLUGZEUGBAU GMBH"
+ ],
+ "acft_model": [
+  "PA 28-180",
+  "Glastar",
+  "PA-28-161",
+  "AS 350 B2",
+  "140",
+  "EA 300/L"
+ ],
+ "acft_series": [
+  null,
+  null,
+  null,
+  null,
+  "G",
+  null
+ ],
+ "acft_serial_no": [
+  "28-2104",
+  "5496",
+  "2842T81",
+  "3158",
+  "13102",
+  "109"
+ ],
+ "acft_category": [
+  "AIR",
+  "AIR",
+  "AIR",
+  "HELI",
+  "AIR",
+  "AIR"
+ ],
+ "acft_reg_cls": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "homebuilt": [
+  "N",
+  "Y",
+  "N",
+  "N",
+  "N",
+  "N"
+ ],
+ "fixed_retractable": [
+  "FIXD",
+  "FIXD",
+  "FIXD",
+  "FIXD",
+  "FIXD",
+  "FIXD"
+ ],
+ "type_last_insp": [
+  "ANNL",
+  "COAW",
+  null,
+  "AAIP",
+  "ANNL",
+  "ANNL"
+ ],
+ "elt_install": [
+  "Y",
+  "Y",
+  null,
+  "Y",
+  "Y",
+  "Y"
+ ],
+ "elt_oper": [
+  "N",
+  "N",
+  null,
+  "Y",
+  "Y",
+  "N"
+ ],
+ "elt_aided_loc_ev": [
+  "N",
+  "N",
+  null,
+  "Y",
+  "N",
+  null
+ ],
+ "elt_type": [
+  null,
+  null,
+  null,
+  "C91A",
+  null,
+  "C126"
+ ],
+ "owner_acft": [
+  "Marshall White",
+  "Kenneth Couey",
+  null,
+  "ERA HELICOPTERS LLC",
+  "ROVEY JAMES A",
+  "MARAUDER AVIATION LLC"
+ ],
+ "owner_street": [
+  null,
+  null,
+  null,
+  "PO BOX 6550",
+  "4225 S DEAN RD",
+  null
+ ],
+ "owner_city": [
+  "Sebastopol",
+  "Pioneer",
+  "Deland",
+  "LAKE CHARLES",
+  "BUCKEYE",
+  "CHEYENNE"
+ ],
+ "owner_state": [
+  "CA",
+  "CA",
+  "FL",
+  "LA",
+  "AZ",
+  "WY"
+ ],
+ "owner_country": [
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA"
+ ],
+ "owner_zip": [
+  "95472",
+  "95666",
+  "32720",
+  "70606-6550",
+  "853265504",
+  "820014543"
+ ],
+ "oper_individual_name": [
+  "N",
+  "N",
+  "Y",
+  "N",
+  "N",
+  "N"
+ ],
+ "oper_name": [
+  "Timothy Bennett",
+  "Kenneth Couey",
+  null,
+  "ERA HELICOPTERS LLC",
+  "ROVEY JAMES A",
+  "MARAUDER AVIATION LLC"
+ ],
+ "oper_same": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "oper_dba": [
+  null,
+  null,
+  "Private Pilot",
+  "ERA Helicopters",
+  null,
+  null
+ ],
+ "oper_addr_same": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "oper_street": [
+  null,
+  null,
+  null,
+  "PO BOX 6550",
+  "4225 S DEAN RD",
+  null
+ ],
+ "oper_city": [
+  "Novato",
+  "Pioneer",
+  "York",
+  "LAKE CHARLES",
+  "BUCKEYE",
+  "CHEYENNE"
+ ],
+ "oper_state": [
+  "CA",
+  "CA",
+  "ME",
+  "LA",
+  "AZ",
+  "WY"
+ ],
+ "oper_country": [
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA"
+ ],
+ "oper_zip": [
+  "94949",
+  "95666",
+  "03909",
+  "70606-6550",
+  "853265504",
+  "820014543"
+ ],
+ "oper_code": [
+  null,
+  null,
+  null,
+  "ERAL",
+  null,
+  null
+ ],
+ "certs_held": [
+  "Y",
+  "Y",
+  "Y",
+  "Y",
+  "Y",
+  "Y"
+ ],
+ "oprtng_cert": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "oper_cert": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "oper_cert_num": [
+  null,
+  null,
+  null,
+  "ERAL075D",
+  null,
+  null
+ ],
+ "oper_sched": [
+  null,
+  null,
+  null,
+  "NSCH",
+  null,
+  null
+ ],
+ "oper_dom_int": [
+  null,
+  null,
+  null,
+  "DOM",
+  null,
+  null
+ ],
+ "oper_pax_cargo": [
+  null,
+  null,
+  null,
+  "PAX",
+  null,
+  null
+ ],
+ "type_fly": [
+  "PERS",
+  "PERS",
+  "PERS",
+  null,
+  "PERS",
+  "PERS"
+ ],
+ "second_pilot": [
+  "N",
+  "N",
+  null,
+  "N",
+  null,
+  null
+ ],
+ "dprt_pt_same_ev": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  "S"
+ ],
+ "dprt_apt_id": [
+  "O69 ",
+  "OQ3 ",
+  "SGJ ",
+  null,
+  null,
+  null
+ ],
+ "dprt_city": [
+  "Petaluma",
+  "Sonoma",
+  "St. Augustine",
+  "Anchorage",
+  "YUMA",
+  null
+ ],
+ "dprt_state": [
+  "CA",
+  "CA",
+  "FL",
+  "AK",
+  "AZ",
+  null
+ ],
+ "dprt_country": [
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  null
+ ],
+ "dprt_timezn": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "dest_same_local": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "dest_apt_id": [
+  "OQ3 ",
+  "O70 ",
+  "KDED",
+  null,
+  null,
+  null
+ ],
+ "dest_city": [
+  "Sonoma",
+  "Jackson",
+  "Deland",
+  "Chickaloon",
+  "BUCKEYE",
+  null
+ ],
+ "dest_state": [
+  "CA",
+  "CA",
+  "FL",
+  "AK",
+  "AZ",
+  null
+ ],
+ "dest_country": [
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  null
+ ],
+ "report_to_icao": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "evacuation": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "lchg_userid": [
+  null,
+  null,
+  null,
+  "andj",
+  null,
+  "coln"
+ ],
+ "afm_hrs_since": [
+  "Y",
+  "Y",
+  "N",
+  "N",
+  "N",
+  "Y"
+ ],
+ "rwy_num": [
+  "7",
+  "7",
+  "06",
+  null,
+  null,
+  "21"
+ ],
+ "site_seeing": [
+  "N",
+  "N",
+  "N",
+  "N",
+  "N",
+  "N"
+ ],
+ "air_medical": [
+  "N",
+  "N",
+  "N",
+  "N",
+  "N",
+  "N"
+ ],
+ "med_type_flight": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "fuel_on_board": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  "35"
+ ],
+ "elt_manufacturer": [
+  null,
+  null,
+  null,
+  null,
+  "Ameri-King Corp",
+  "Pointer "
+ ],
+ "elt_model": [
+  null,
+  null,
+  null,
+  null,
+  "AK-450",
+  null
+ ],
+ "elt_reason_other": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}

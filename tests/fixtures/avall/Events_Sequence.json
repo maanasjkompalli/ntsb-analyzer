@@ -1,0 +1,102 @@
+{
+ "Aircraft_Key": [
+  1,
+  2,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "Occurrence_No": [
+  1,
+  1,
+  1,
+  1,
+  2,
+  1,
+  1,
+  2
+ ],
+ "Defining_ev": [
+  true,
+  true,
+  true,
+  true,
+  false,
+  true,
+  true,
+  false
+ ],
+ "lchg_date": [
+  "2020-09-25 18:05:31",
+  "2020-09-25 18:05:31",
+  "2020-09-25 18:06:16",
+  "2024-07-09 17:38:46",
+  "2024-07-09 17:38:46",
+  "2020-09-25 14:31:13",
+  "2021-09-20 18:28:34",
+  "2021-09-20 18:28:34"
+ ],
+ "ev_id": [
+  "20080107X00026",
+  "20080107X00026",
+  "20080208X00158",
+  "20080421X00524",
+  "20080421X00524",
+  "20150102X22749",
+  "20210104102483",
+  "20210104102483"
+ ],
+ "Occurrence_Code": [
+  "550250",
+  "350250",
+  "300900",
+  "400120",
+  "601470",
+  "300240",
+  "552230",
+  "552094"
+ ],
+ "Occurrence_Description": [
+  "Landing Midair collision",
+  "Initial climb Midair collision",
+  "Takeoff Miscellaneous/other",
+  "Enroute Controlled flight into terr/obj (CFIT)",
+  "Autorotation Collision with terr/obj (non-CFIT) ",
+  "Takeoff Loss of control in flight",
+  "Landing-landing roll Loss of control on ground",
+  "Landing-landing roll Landing gear collapse"
+ ],
+ "phase_no": [
+  "550",
+  "350",
+  "300",
+  "400",
+  "601",
+  "300",
+  "552",
+  "552"
+ ],
+ "eventsoe_no": [
+  "250",
+  "250",
+  "900",
+  "120",
+  "470",
+  "240",
+  "230",
+  "094"
+ ],
+ "lchg_userid": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}

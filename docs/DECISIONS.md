@@ -185,3 +185,20 @@ real job from the start, and Databricks-only problems (Spark Connect limits, pac
 show up one layer at a time. The package ships as a wheel built by the bundle; the Anthropic key
 comes from a Databricks secret scope. Deploy with `databricks bundle deploy -t dev`, run with
 `databricks bundle run`.
+
+**D-33. Bronze write: explicit schema from the values, Delta-safe names, full overwrite per snapshot.**
+A full-data survey (2026-11-20) found every `avall.mdb` column holds a single Python type, and
+only four occur: `str`, `int`, `float`, `bool`. Dates arrive as text and stay text in bronze;
+silver parses them. So bronze builds the schema from the values (`str`→string, `int`→long,
+`float`→double, `bool`→boolean; `int`+`float`→double; any other mix fails) instead of letting
+Spark infer it, because inference fails on the 27 all-null columns and on empty tables; those
+become string. Four data-dictionary columns contain spaces, which Delta rejects; they become
+underscores and keep their Access name in column metadata (`source_name`), rather than turning
+on Delta column mapping for every reader of those tables. Each run overwrites the table and its
+schema: `avall.zip` is a full snapshot, not a set of changes, so overwriting is idempotent, and
+history lives in the landed zips (D-31) and Delta's version history.
+
+**D-34. Pin `pandas<3`, `numpy<2`, `pyarrow<20` while on PySpark 3.5.**
+`pyspark.testing.assertDataFrameEqual` imports pandas-on-Spark, which in PySpark 3.5.3 fails on
+pandas 3 and NumPy 2; pyarrow 20+ requires NumPy 2. Databricks serverless runs pandas 2 and
+NumPy 1.x, so the pins also keep local closer to it. Revisit if we move to Spark 4.

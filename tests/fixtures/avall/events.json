@@ -1,0 +1,513 @@
+{
+ "ev_date": [
+  "2008-01-01 00:00:00",
+  "2008-02-07 00:00:00",
+  "2008-04-15 00:00:00",
+  "2015-01-01 00:00:00",
+  "2021-01-03 00:00:00"
+ ],
+ "ev_time": [
+  2230,
+  55,
+  1723,
+  2307,
+  15
+ ],
+ "ev_year": [
+  2008,
+  2008,
+  2008,
+  2015,
+  2021
+ ],
+ "ev_month": [
+  1,
+  2,
+  4,
+  1,
+  1
+ ],
+ "apt_dist": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "apt_dir": [
+  null,
+  null,
+  null,
+  null,
+  89
+ ],
+ "apt_elev": [
+  10,
+  10,
+  null,
+  null,
+  169
+ ],
+ "wx_obs_time": [
+  2254,
+  55,
+  1150,
+  null,
+  1651
+ ],
+ "wx_obs_dir": [
+  220,
+  60,
+  280,
+  0,
+  54
+ ],
+ "wx_obs_elev": [
+  2,
+  10,
+  2750,
+  null,
+  174
+ ],
+ "wx_obs_dist": [
+  7,
+  0,
+  4,
+  0,
+  0
+ ],
+ "sky_nonceil_ht": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "sky_ceil_ht": [
+  0,
+  0,
+  400,
+  0,
+  0
+ ],
+ "vis_rvr": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "vis_rvv": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "vis_sm": [
+  10.0,
+  10.0,
+  2.0,
+  10.0,
+  10.0
+ ],
+ "wx_temp": [
+  57,
+  75,
+  27,
+  50,
+  55
+ ],
+ "wx_dew_pt": [
+  32,
+  55,
+  23,
+  16,
+  50
+ ],
+ "wind_dir_deg": [
+  80,
+  230,
+  250,
+  0,
+  250
+ ],
+ "wind_vel_kts": [
+  10,
+  6,
+  3,
+  12,
+  4
+ ],
+ "gust_kts": [
+  0,
+  0,
+  0,
+  17,
+  0
+ ],
+ "altimeter": [
+  30.190000534057617,
+  29.959999084472656,
+  29.420000076293945,
+  30.010000228881836,
+  30.219999313354492
+ ],
+ "wx_dens_alt": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "inj_f_grnd": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "inj_m_grnd": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "inj_s_grnd": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "inj_tot_f": [
+  0,
+  0,
+  4,
+  0,
+  0
+ ],
+ "inj_tot_m": [
+  0,
+  0,
+  0,
+  2,
+  0
+ ],
+ "inj_tot_n": [
+  3,
+  1,
+  0,
+  0,
+  1
+ ],
+ "inj_tot_s": [
+  0,
+  0,
+  1,
+  0,
+  0
+ ],
+ "inj_tot_t": [
+  3,
+  1,
+  5,
+  2,
+  1
+ ],
+ "ntsb_docket": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "ntsb_notf_date": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "ntsb_notf_tm": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "lchg_date": [
+  "2020-09-25 18:05:31",
+  "2020-09-25 18:06:16",
+  "2024-07-09 17:38:46",
+  "2020-09-25 14:31:13",
+  "2021-09-20 18:28:34"
+ ],
+ "dec_latitude": [
+  38.223888,
+  29.965278,
+  61.838333,
+  32.439998,
+  34.015822
+ ],
+ "dec_longitude": [
+  -122.449722,
+  -81.35083,
+  -147.376937,
+  -114.279998,
+  -118.4513
+ ],
+ "ev_id": [
+  "20080107X00026",
+  "20080208X00158",
+  "20080421X00524",
+  "20150102X22749",
+  "20210104102483"
+ ],
+ "ntsb_no": [
+  "SEA08LA057",
+  "OPS08IA006",
+  "ANC08FA053",
+  "WPR15CA073",
+  "WPR21LA076"
+ ],
+ "ev_type": [
+  "ACC",
+  "INC",
+  "ACC",
+  "ACC",
+  "ACC"
+ ],
+ "ev_dow": [
+  "Tu",
+  "Th",
+  "Tu",
+  "Th",
+  "Su"
+ ],
+ "ev_tmzn": [
+  "UTC",
+  "UTC",
+  "UTC",
+  "UTC",
+  "UTC"
+ ],
+ "ev_city": [
+  "Sonoma",
+  "St. Augustine",
+  "Chickaloon",
+  "Yuma",
+  "Santa Monica"
+ ],
+ "ev_state": [
+  "CA",
+  "FL",
+  "AK",
+  "AZ",
+  "CA"
+ ],
+ "ev_country": [
+  "USA",
+  "USA",
+  "USA",
+  "USA",
+  "USA"
+ ],
+ "ev_site_zipcode": [
+  "95476",
+  "32095",
+  "99674",
+  "85365",
+  "90405"
+ ],
+ "mid_air": [
+  "Y",
+  null,
+  null,
+  null,
+  null
+ ],
+ "on_ground_collision": [
+  "N",
+  null,
+  null,
+  null,
+  null
+ ],
+ "latitude": [
+  "381326N",
+  "295755N",
+  "615018N",
+  "322624N",
+  "034057N"
+ ],
+ "longitude": [
+  "1222659W",
+  "0081213W",
+  "1472237W",
+  "1141648W",
+  "0118275W"
+ ],
+ "latlong_acq": [
+  null,
+  null,
+  "MEAS",
+  "MEAS",
+  null
+ ],
+ "apt_name": [
+  "Schellville/Sonoma",
+  "St. Augustine",
+  null,
+  null,
+  "SANTA MONICA MUNI"
+ ],
+ "ev_nr_apt_id": [
+  "OQ3",
+  "SGJ",
+  null,
+  null,
+  "SMO"
+ ],
+ "ev_nr_apt_loc": [
+  "ONAP",
+  null,
+  "OFAP",
+  "OFAP",
+  "ONAP"
+ ],
+ "wx_brief_comp": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "wx_src_iic": [
+  "WFAC",
+  "WFAC",
+  "WFAC",
+  "PILO",
+  "WFAC"
+ ],
+ "wx_obs_fac_id": [
+  "DVO",
+  "KSGJ",
+  "PASP",
+  null,
+  "KSMO"
+ ],
+ "wx_obs_tmzn": [
+  "UTC",
+  "UTC",
+  "UTC",
+  null,
+  null
+ ],
+ "light_cond": [
+  "DAYL",
+  "NDRK",
+  "DAYL",
+  "DAYL",
+  "DAYL"
+ ],
+ "sky_cond_nonceil": [
+  "CLER",
+  "CLER",
+  "CLER",
+  "CLER",
+  "CLER"
+ ],
+ "sky_cond_ceil": [
+  "NONE",
+  "NONE",
+  "OVC",
+  "NONE",
+  null
+ ],
+ "wind_dir_ind": [
+  "U",
+  "U",
+  "U",
+  "U",
+  "U"
+ ],
+ "wind_vel_ind": [
+  "F",
+  "F",
+  "F",
+  "F",
+  "F"
+ ],
+ "gust_ind": [
+  "T",
+  "T",
+  "T",
+  "F",
+  "T"
+ ],
+ "wx_int_precip": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "metar": [
+  null,
+  null,
+  null,
+  null,
+  "KSMO 030051Z AUTO 25004KT 10SM CLR 13/10 A3022 RMK AO2 SLP233 T01330100"
+ ],
+ "ev_highest_injury": [
+  "NONE",
+  "NONE",
+  "FATL",
+  "MINR",
+  "NONE"
+ ],
+ "invest_agy": [
+  "N",
+  "N",
+  "N",
+  "N",
+  "N"
+ ],
+ "ntsb_notf_from": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "fiche_number": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "lchg_userid": [
+  null,
+  null,
+  "andj",
+  null,
+  "coln"
+ ],
+ "wx_cond_basic": [
+  "VMC",
+  "VMC",
+  "VMC",
+  "VMC",
+  "VMC"
+ ],
+ "faa_dist_office": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}
