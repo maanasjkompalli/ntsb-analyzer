@@ -4,6 +4,11 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
+build/
+dist/
+
+# Databricks Asset Bundle local state
+.databricks/
 
 # Data and generated artifacts (never committed)
 data/*

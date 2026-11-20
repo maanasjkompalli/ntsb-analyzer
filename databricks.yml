@@ -1,0 +1,37 @@
+# Databricks Asset Bundle (D-32, D-37). One serverless job; each layer adds a task.
+#   databricks bundle validate
+#   databricks bundle deploy -t dev     # builds the wheel, uploads it and the repo files
+#   databricks bundle run ntsb_pipeline -t dev
+bundle:
+  name: ntsb-analyzer
+
+artifacts:
+  ntsb_wheel:
+    type: whl
+    path: .
+    build: python -m pip wheel --no-deps --wheel-dir dist .
+
+resources:
+  jobs:
+    ntsb_pipeline:
+      name: ntsb-pipeline
+      tasks:
+        - task_key: bronze
+          environment_key: ntsb
+          python_wheel_task:
+            package_name: ntsb_analyzer
+            entry_point: ntsb-raw-to-bronze
+            parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
+      environments:
+        - environment_key: ntsb
+          spec:
+            environment_version: "2"
+            dependencies:
+              - ./dist/*.whl
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-994f8ec4-a11b.cloud.databricks.com

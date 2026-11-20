@@ -226,3 +226,15 @@ failed partway for a finished one. `--force` re-ingests. Steps are named by the 
 `land_raw` (source → raw), `raw_to_bronze` (raw → bronze). Verified on Databricks 2026-11-20:
 all 20 tables written in about 4.5 minutes with row counts matching D-30, and a re-run skipped
 in 5 seconds.
+
+**D-37. Bundle: one serverless job, wheel deps limited to what Databricks lacks.**
+`databricks.yml` defines one job, `ntsb_pipeline`, whose tasks run on serverless in a shared
+environment (`environment_version: "2"`) that installs the project wheel the bundle builds on
+each deploy. The bronze task is a `python_wheel_task` calling the `ntsb-raw-to-bronze` console
+script with `--conf ${workspace.file_path}/conf/databricks.yaml` (the bundle syncs repo files to
+the workspace). The wheel's own dependencies are only `pyyaml`, `requests` and `access-parser`:
+serverless already provides Spark, Delta, pandas, NumPy and pyarrow, and installing our pins
+there would replace its versions. Local Spark and the D-34 pins live in a `local` extra, which
+`dev` includes. The `dev` target uses development mode (job named `[dev <user>] ntsb-pipeline`,
+schedules paused). Verified 2026-11-20: deploy built and uploaded the wheel, and a job run
+completed (skipping bronze, since the file was already logged).

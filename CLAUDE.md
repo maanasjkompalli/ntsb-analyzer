@@ -24,8 +24,13 @@ starting work. Record any new decision as the next `D-NN` entry in `docs/DECISIO
 ## Commands
 
 ```bash
-pip install -e ".[dev]"   # install
-pytest                    # tests
+source .venv/bin/activate   # sets JAVA_HOME to Java 17 for local Spark
+pip install -e ".[dev]"     # install (includes the `local` Spark extra)
+pytest                      # tests
+
+databricks bundle validate                   # Databricks (profile: maanasjkompalli)
+databricks bundle deploy -t dev              # builds the wheel, uploads wheel + repo files
+databricks bundle run ntsb_pipeline -t dev   # runs the pipeline job on serverless
 ```
 
 Requires Java 17 (Spark). The NTSB Access database is read with `access-parser` (pure Python,

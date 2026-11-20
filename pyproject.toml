@@ -8,22 +8,29 @@ version = "0.1.0"
 description = "Medallion pipeline over NTSB aviation accident data with LLM extraction, evaluation, and cited Q&A."
 requires-python = ">=3.10"
 dependencies = [
-    "pyspark==3.5.3",
-    "delta-spark==3.2.1",
-    # PySpark 3.5's pandas-on-Spark (imported by pyspark.testing) breaks on pandas 3 / NumPy 2,
-    # and pyarrow 20+ requires NumPy 2.
-    "pandas<3",
-    "numpy<2",
-    "pyarrow<20",
+    # What the wheel needs on Databricks serverless, which already provides Spark, Delta,
+    # pandas, NumPy and pyarrow (D-37). Local Spark lives in the `local` extra.
     "pyyaml",
     "requests",
     "access-parser==0.0.6",  # pinned: 0.0.x library, verified on avall.mdb (D-30)
 ]
 
 [project.optional-dependencies]
+local = [
+    "pyspark==3.5.3",
+    "delta-spark==3.2.1",
+    # PySpark 3.5's pandas-on-Spark (imported by pyspark.testing) breaks on pandas 3 / NumPy 2,
+    # and pyarrow 20+ requires NumPy 2 (D-34).
+    "pandas<3",
+    "numpy<2",
+    "pyarrow<20",
+]
 llm = ["anthropic"]
 app = ["streamlit"]
-dev = ["pytest"]
+dev = ["ntsb-analyzer[local]", "pytest"]
+
+[project.scripts]
+ntsb-raw-to-bronze = "ntsb.bronze.raw_to_bronze:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
