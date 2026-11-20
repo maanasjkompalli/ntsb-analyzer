@@ -202,3 +202,15 @@ history lives in the landed zips (D-31) and Delta's version history.
 `pyspark.testing.assertDataFrameEqual` imports pandas-on-Spark, which in PySpark 3.5.3 fails on
 pandas 3 and NumPy 2; pyarrow 20+ requires NumPy 2. Databricks serverless runs pandas 2 and
 NumPy 1.x, so the pins also keep local closer to it. Revisit if we move to Spark 4.
+
+**D-35. Landing details: download-date names, SHA-256 dedupe, verified copy.**
+Refines D-31. The NTSB sends no `Last-Modified` header, so a landed file is named by its UTC
+download date, `avall_YYYY-MM-DD.zip` (a second, different file on the same day gets a
+`_HHMMSS` suffix; names still sort chronologically). A download is landed only if its SHA-256
+differs from the latest landed file; otherwise the run reports "nothing new" and bronze can be
+skipped. Downloads go to a temp dir first and must be a zip containing `avall.mdb`, so a failed
+or bogus download never reaches the Volume; the landed copy is re-hashed to catch a partial
+copy. Verified on Databricks 2026-11-20: first run landed `avall_2026-11-20.zip` (97 MB) in
+`/Volumes/ntsb/bronze/raw`, an immediate re-run kept nothing. On Free Edition the `ntsb`
+catalog can't be created through the REST API (no metastore storage root), but
+`CREATE CATALOG` from a serverless job works, using Default Storage.

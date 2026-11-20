@@ -9,5 +9,6 @@ schemas:
 source:
   avall_url: https://data.ntsb.gov/avdata/FileDirectory/DownloadFile?fileID=avall.zip
   min_year: 2008
+  landing_dir: ./data/ntsb/bronze/raw   # mirrors the Databricks Volume path (D-31)
 llm:
   provider: anthropic   # anthropic | ollama (override with NTSB_LLM_PROVIDER)

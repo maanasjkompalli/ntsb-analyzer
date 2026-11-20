@@ -16,11 +16,12 @@ dependencies = [
     "numpy<2",
     "pyarrow<20",
     "pyyaml",
+    "requests",
     "access-parser==0.0.6",  # pinned: 0.0.x library, verified on avall.mdb (D-30)
 ]
 
 [project.optional-dependencies]
-llm = ["anthropic", "requests"]
+llm = ["anthropic"]
 app = ["streamlit"]
 dev = ["pytest"]
 
