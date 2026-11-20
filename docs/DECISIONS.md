@@ -214,3 +214,15 @@ copy. Verified on Databricks 2026-11-20: first run landed `avall_2026-11-20.zip`
 `/Volumes/ntsb/bronze/raw`, an immediate re-run kept nothing. On Free Edition the `ntsb`
 catalog can't be created through the REST API (no metastore storage root), but
 `CREATE CATALOG` from a serverless job works, using Default Storage.
+
+**D-36. Raw → bronze: lowercase table names, an ingest log, skip only what the log records.**
+`raw_to_bronze` extracts `avall.mdb` from the landed zip to a temp dir and writes every table
+with one shared `_ingest_ts`. Bronze table names are lowercased (`Events_Sequence` →
+`events_sequence`) because Unity Catalog lowercases names anyway, so local paths and Databricks
+tables match. After all tables are written, one row (source file, SHA-256, ingest time, row
+counts per table) is appended to `bronze._ingest_log`. `run` (land → raw_to_bronze) skips a
+landed file only if the log records it; checking a single table instead could mistake a run that
+failed partway for a finished one. `--force` re-ingests. Steps are named by the data they move:
+`land_raw` (source → raw), `raw_to_bronze` (raw → bronze). Verified on Databricks 2026-11-20:
+all 20 tables written in about 4.5 minutes with row counts matching D-30, and a re-run skipped
+in 5 seconds.
