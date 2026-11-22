@@ -7,7 +7,7 @@ A portfolio/interview project: ingest NTSB aviation accident data through a Data
 - `data.ntsb.gov` reachable from the cloud dev environment. Locally, no setup needed.
 
 ## Data source
-NTSB `avall.mdb` (Access DB, monthly-refreshed, 2008→present; `Pre2008.mdb` holds older data). Key tables: `events` (date, location, `wx_cond_basic` VMC/IMC, weather details), `aircraft` (`acft_category`, `num_eng`, make/model), `narratives` (`narr_accp` factual narrative, `narr_cause` probable cause), `Findings` (coded causes, `cause_factor` C/F), `Events_Sequence` (occurrence + phase-of-flight codes), plus code dictionary tables.
+NTSB `avall.mdb` (Access DB, monthly-refreshed, 2008→present; `Pre2008.mdb` holds older data). Key tables: `events` (date, location, `wx_cond_basic` VMC/IMC, weather details), `aircraft` (`acft_category`, `num_eng`, make/model), `narratives` (`narr_accp` factual narrative, `narr_accf` summary or analysis, `narr_cause` probable cause), `Findings` (coded causes, `cause_factor` C/F), `Events_Sequence` (occurrence + phase-of-flight codes), plus code dictionary tables.
 **v1 scope: 2008+ accidents only.** That era uses one consistent findings coding system; pre-2008 uses a different system (see normalization).
 
 ## Layers
@@ -31,9 +31,9 @@ NTSB `avall.mdb` (Access DB, monthly-refreshed, 2008→present; `Pre2008.mdb` ho
 
 ## LLM extraction: how "Claude reads each narrative" fits the stack
 It's a Spark job between silver and gold, not a separate system:
-1. Read `silver.narratives` (one row per accident). **Input = factual narrative `narr_accp` only.**
+1. Read `silver.narratives` (one row per accident). **Input = `narr_factual` only:** `narr_accp`, or `narr_accf` only when `narr_accp` is empty (D-38).
    - **Leakage rule (user requirement):** `narr_cause` (probable-cause text) and all NTSB coded fields are off limits for extraction and eval, since they're derived from the same findings we score against. Enforced by a fixed input-column list in the extraction job + a unit test that fails if `narr_cause` or any coded field reaches the prompt.
-   - Silver adds `leak_flag` on `narr_accp` rows containing probable-cause or findings language (e.g. "probable cause", "the NTSB determines", "contributing to the accident was"). The eval reports metrics for all rows and with flagged rows excluded.
+   - Silver adds `leak_flag` on `narr_factual` rows containing probable-cause or findings language (e.g. "probable cause", "the NTSB determines", "contributing to the accident was"). The eval reports metrics for all rows and with flagged rows excluded.
    - `narr_cause` may still be shown in the Q&A app as context for a cited report.
 2. For each row, send the factual narrative text to Claude with a fixed prompt and a **JSON schema** (structured output): `phase_of_flight` (enum), `weather_condition` (VMC/IMC/unknown), `engine_count`, `contributing_factors` (list of enum categories + short evidence quote), `confidence`.
 3. Calls run from Spark using a pandas UDF with concurrency limits and retries, or the Anthropic Message Batches API for the bulk run (cheaper, asynchronous).

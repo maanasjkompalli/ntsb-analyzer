@@ -11,8 +11,10 @@ starting work. Record any new decision as the next `D-NN` entry in `docs/DECISIO
 - **Commits:** atomic, one logical change each, with its tests, leaving the repo working.
   Before every commit, stage only that change, show the user `git diff --staged` and the proposed
   message, and **wait for an explicit yes**. Approving one commit doesn't approve the next.
-- **No answer leakage:** extraction prompts get the factual narrative (`narr_accp`) only. Never
-  pass `narr_cause` (probable cause) or any NTSB coded field to the model during extraction or eval.
+- **No answer leakage:** extraction prompts get the factual text only: `silver.narratives.narr_factual`,
+  which is `narr_accp`, or `narr_accf` only when `narr_accp` is empty (D-38). When `narr_accp` has
+  text, `narr_accf` is the NTSB analysis and is off limits. Never pass `narr_cause` (probable
+  cause) or any NTSB coded field to the model during extraction or eval.
 - **Join grain:** aircraft-level tables join on `(ev_id, Aircraft_Key)`; event-level on `ev_id`.
 - **Numbers come from data:** in Q&A, counts and rankings are computed with pandas over gold
   tables; the model only plans the query and writes the answer with citations + `report_url` links.

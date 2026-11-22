@@ -57,6 +57,7 @@ Results land in `silver.extractions` with `model`, `prompt_version` and `input_h
 unchanged narratives are skipped on re-runs and prompt versions can be compared.
 
 **D-10. Extract from the factual narrative (`narr_accp`) only.**
+**Updated by D-38** (`narr_accf` fills in only when `narr_accp` is empty; the rest still holds).
 The probable-cause text (`narr_cause`) and all NTSB coded fields are off limits for extraction and
 eval: they're written from the same findings we score against, so reading them is reading the
 answer key. Enforced by a fixed input-column list plus a unit test that fails if `narr_cause` or
@@ -238,3 +239,20 @@ there would replace its versions. Local Spark and the D-34 pins live in a `local
 `dev` includes. The `dev` target uses development mode (job named `[dev <user>] ntsb-pipeline`,
 schedules paused). Verified 2026-11-20: deploy built and uploaded the wheel, and a job run
 completed (skipping bronze, since the file was already logged).
+
+**D-38. Factual text is `narr_accp`, or `narr_accf` only when `narr_accp` is empty.**
+Updates D-10 and D-11. A survey of bronze `narratives` (2026-11-22) found `narr_accp` empty for
+4,211 rows; `narr_accf` has text in 4,205 of them, so the fallback recovers all but 6. In those
+rows `narr_accf` is a short factual summary (median 748 characters), and judgment phrases
+("probable cause", "failure to", "contributing to the accident", "the pilot's
+inadequate/improper/failure") appear in 0.3% of them, less than in `narr_accp` itself. Spot-check:
+14 rows read in full (12 random, seed 38, plus 2 earlier) were all factual accounts with no
+probable-cause statement; some include the pilot's own admission ("he failed to extend the
+landing gear"), the same kind of text `narr_accp` contains. When `narr_accp` has text,
+`narr_accf` is the NTSB's analysis section, which is close to the answer key, so it is never
+used then. `silver.narratives` carries `narr_factual` and `narr_source` (`accp` | `accf` | null),
+and `leak_flag` (D-11) applies to `narr_factual`. Enforced in code: `silver_narratives` checks
+every row before returning (`check_factual_source` raises if a row uses `narr_accf` while
+`narr_accp` has text), and a test runs that check on the fixtures. "Has text" means at least one
+non-whitespace character (`rlike '\S'`); Spark's `trim` strips only spaces, so a newline-only
+`narr_accp` would otherwise count as text. The eval reports metrics by `narr_source`.
