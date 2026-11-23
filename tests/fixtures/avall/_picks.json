@@ -6,5 +6,6 @@
   "long_narrative": "20080208X00158",
   "empty_accp_2020plus": "20210104102483",
   "single_engine_plain": "20150102X22749"
- }
+ },
+ "eadmspub_datadictionary": "Only the Findings rows (findings_code, modifier_no) for the codes the fixture findings use; read from ntsb.bronze on 2026-11-23, so column names are the bronze (Delta-safe) names, not the Access ones"
 }

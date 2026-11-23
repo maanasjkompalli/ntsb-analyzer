@@ -296,3 +296,39 @@ findings"), and "consistent with the pilot's decision", which matched a factual 
 `narr_factual` is scanned; `narr_accf`-as-analysis and `narr_cause` never are. The eval reports
 metrics on all rows and on `leak_flag = false` rows; the gap between them measures how much
 leakage helps the model.
+
+**D-41. Findings: decode via the dictionary, 16-category rollup, role recorded only for 2008-2020.**
+Implements D-08 steps 1-3 as `silver.findings_normalized`, one row per
+`(ev_id, Aircraft_Key, finding_no)` (unique on the full data: 73,371 rows, no orphans).
+Survey of the full bronze tables, 2026-11-23:
+- **Code structure.** `finding_code` is 10 digits and always equals `category_no` ‖
+  `subcategory_no` ‖ `section_no` ‖ `subsection_no` ‖ `modifier_no`. The data dictionary keys
+  the first 8 digits (1,019 entries, text "A - B - C - D", always 4 parts) and the last 2
+  (73 modifier entries, whose meaning depends on the category: 01-30 aircraft, 31-60 personnel
+  "who", 61-80 organizational, 81-98 environmental, 00/99 any). Both lookups are unique.
+- **Decode by code, not text.** `finding_description` has 7,936 variants for 4,247 codes (up to
+  10 per code: truncated, reworded, " - C" appended), so it is used only as a fallback: 11
+  findings use `01011100` ("Placards and markings", missing from the dictionary) and 151 use
+  modifiers 27 and 98 (missing too). Fallback rows have `decode_source = 'description'`; level
+  text comes from the description only when it splits into exactly 5 parts. New codes take the
+  same path instead of failing the monthly job.
+- **Rollup.** 4,247 codes, median 2 findings each, 1,680 seen once: too sparse to count. The 16
+  rollup categories (`ROLLUP_RULES` in `silver/findings.py`) come from the 21 subcategories,
+  with two finer splits: `fuel_fluids` (01-07-10) and `maintenance` (01-01, 02-06-20, and any
+  personnel finding whose modifier is 41 "Maintenance personnel"). Rules are checked in order,
+  first match wins. Approximate sizes: aircraft_control_performance 14.6k,
+  personnel_task_performance 14.1k, personnel_decision 8.3k, weather 7.3k,
+  terrain_obstacles_surface 6.5k, aircraft_systems 4.7k, aircraft_powerplant 4.1k,
+  personnel_attention_perception 3.1k, undetermined 2.2k, fuel_fluids 2.2k, maintenance 1.9k,
+  personnel_experience_knowledge 1.3k, personnel_physical 0.8k, aircraft_structure 0.8k,
+  organizational 0.8k, other 0.6k. These are the labels the extraction model chooses from
+  (D-08 step 4). A loss of control is usually coded as two findings, the what
+  (`aircraft_control_performance`) and the who (`personnel_task_performance`); they stay separate.
+- **Role (C/F).** `Cause_Factor` is C (37,763) or F (5,757) only for 2008-2020; it is a single
+  space for 8,314 findings and null for 4,543 in 2008-2020, and null for all 16,994 findings
+  from 2021 on. The description's " - C"/" - F" suffix agrees with the column everywhere both
+  exist and is absent from 2021 on, so nothing is recoverable. `role` is `cause`, `factor` or
+  null as recorded (named `role` because Spark column names are case-insensitive and
+  `cause_factor` would collide with `Cause_Factor`). The eval scores category match on all
+  findings, all years, and causes vs factors only on 2008-2020, reporting that coverage. Ranking
+  by causes only in the Q&A would drop every accident from 2021 on; decided at gold.
