@@ -273,3 +273,26 @@ back as 14:05:31 in EDT). `ev_time` and similar HHMM numbers stay as longs. Chec
 of fixing data: an unparseable date, a null key or a duplicate key stops the job, since a new
 snapshot that breaks these means the source changed and should not reach gold silently. Today
 `ev_year >= 2008` keeps every event, since `avall.mdb` starts in 2008.
+
+**D-40. `leak_flag`: named regex patterns on `narr_factual`, recall over precision.**
+Implements D-11. `silver.narratives` gets `leak_phrases` (names of the patterns that match
+`narr_factual`) and `leak_flag` (any match). The plan's example "the NTSB determines" never occurs
+in the data, so the patterns were chosen by counting candidates on the full bronze table
+(2026-11-23) and reading matches. Rows matching, by pattern (accp / accf):
+`probable_cause` 84 / 1, `ntsb_determined` 45 / 1, `cause_of_accident` 61 / 6,
+`caused_accident` 20 / 1, `contributed_to_accident` 175 / 36, `consistent_with_failure` 2 / 0.
+About 340 of 28,665 narratives (1.2%) match any pattern; the silver run on Databricks recounts.
+What the matches are: "NTSB determined the probable cause" is a real conclusion, usually about an
+earlier accident of the same aircraft but sometimes this one (20110216X44712 contains its own
+probable-cause statement); "cause of the accident" is often the pilot's opinion;
+"contributed to the accident" is mostly boilerplate ("no mechanical failures ... that contributed
+to the accident"); "consistent with the pilot's failure to..." is NTSB analysis wording. Recall
+is favored over precision: a missed leak inflates the eval, while a false flag only removes a row
+from the flagged-excluded view. Keeping the pattern names lets the eval also run a strict view
+(only `probable_cause` / `ntsb_determined`) without rerunning silver. Left out: "failure to"
+(231 accp rows), "improper" (381), "inadequate" (153), "findings" (606), which in factual text
+mostly describe facts ("improperly installed", "failure to comply with the bulletin", "autopsy
+findings"), and "consistent with the pilot's decision", which matched a factual sentence. Only
+`narr_factual` is scanned; `narr_accf`-as-analysis and `narr_cause` never are. The eval reports
+metrics on all rows and on `leak_flag = false` rows; the gap between them measures how much
+leakage helps the model.

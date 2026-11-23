@@ -65,8 +65,9 @@ def test_fixture_rows_match_expected(spark, fixture_bronze):
         source = "accp" if (accp or "").strip() else "accf"
         expected.append((ev, raw["Aircraft_Key"][i], accp if source == "accp" else accf, source,
                          accp, accf, raw["narr_cause"][i]))
-    assertDataFrameEqual(silver_narratives(fixture_bronze),
-                         spark.createDataFrame(expected, silver_narratives(fixture_bronze).schema))
+    d38_columns = ["ev_id", "Aircraft_Key", "narr_factual", "narr_source", "narr_accp", "narr_accf", "narr_cause"]
+    actual = silver_narratives(fixture_bronze).select(d38_columns)
+    assertDataFrameEqual(actual, spark.createDataFrame(expected, actual.schema))
     assert silver_narratives(fixture_bronze).columns == COLUMNS
 
 
@@ -83,3 +84,55 @@ def test_check_rejects_rows_that_break_the_rule(spark, source, factual):
     )
     with pytest.raises(ValueError, match="D-38"):
         check_factual_source(bad)
+
+
+# --- leak_flag (D-11, D-40) -----------------------------------------------------------------
+
+@pytest.mark.parametrize("text, phrase", [
+    # Sentences from real narratives (ev_id in the comment).
+    ("The NTSB determined the probable cause to be a partial loss of engine power.", "ntsb_determined"),  # 20131209X91951
+    ("The National Transportation Safety Board determines that the \nprobable cause of this accident was",
+     "probable_cause"),  # 20110216X44712, with the line break the source has
+    ("He stated that he believed that the cause of the accident was his failure to maintain altitude.",
+     "cause_of_accident"),  # 20080717X01062
+    ("He affirmed that three combined factors caused the accident.", "caused_accident"),  # 20200814X75909
+    ("Contributing to the accident was the pilot's improper advancement of the fuel control lever.",
+     "contributed_to_accident"),  # 20080421X00524
+    ("The circumstances are consistent with the pilot's failure to maintain control.",
+     "consistent_with_failure"),  # 20200128X95048
+    ("The accident is consistent with the pilot’s loss of control during landing.",
+     "consistent_with_failure"),  # 20200508X55730, curly apostrophe
+])
+def test_leak_language_is_flagged_with_its_pattern_name(spark, text, phrase):
+    row = silver_narratives(rows_df(spark, [("e1", text, None, None)])).first()
+    assert row.leak_flag is True and phrase in row.leak_phrases
+
+
+@pytest.mark.parametrize("text", [
+    "Failure to comply with the provisions of this publication could result in engine failure.",
+    "Further examination revealed the torque plate was improperly installed.",
+    "The autopsy findings were unremarkable.",
+    "The ground speed began to decrease consistent with the pilot's decision to reject the takeoff.",
+    "The pilot reported an engine failure to air traffic control.",
+])
+def test_factual_wording_is_not_flagged(spark, text):
+    row = silver_narratives(rows_df(spark, [("e1", text, None, None)])).first()
+    assert (row.leak_flag, row.leak_phrases) == (False, [])
+
+
+def test_no_text_is_not_flagged(spark):
+    row = silver_narratives(rows_df(spark, [("e1", None, None, "The probable cause was...")])).first()
+    assert (row.leak_flag, row.leak_phrases) == (False, [])
+
+
+def test_leak_flag_reads_only_the_factual_text(spark):
+    """narr_accf (the analysis) and narr_cause are never scanned when narr_accp has text."""
+    row = silver_narratives(rows_df(spark, [
+        ("e1", "The airplane landed hard.", "The probable cause was...", "The probable cause was...")])).first()
+    assert (row.leak_flag, row.leak_phrases) == (False, [])
+
+
+def test_fixture_leak_row_is_flagged(spark, fixture_bronze):
+    flagged = {r.ev_id: r.leak_phrases for r in silver_narratives(fixture_bronze).where("leak_flag").collect()}
+    assert flagged == {"20080421X00524": ["probable_cause", "ntsb_determined", "cause_of_accident",
+                                          "contributed_to_accident"]}
