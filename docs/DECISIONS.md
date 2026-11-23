@@ -256,3 +256,20 @@ every row before returning (`check_factual_source` raises if a row uses `narr_ac
 `narr_accp` has text), and a test runs that check on the fixtures. "Has text" means at least one
 non-whitespace character (`rlike '\S'`); Spark's `trim` strips only spaces, so a newline-only
 `narr_accp` would otherwise count as text. The eval reports metrics by `narr_source`.
+
+**D-39. Silver events and aircraft: same columns as bronze, cleaned, typed, checked; fail on surprises.**
+`silver.events` (one row per `ev_id`, `ev_year >= source.min_year`) and `silver.aircraft` (one row
+per `(ev_id, Aircraft_Key)`, only for events in `silver.events`) keep every bronze column; codes
+are decoded in later steps. Every text column is trimmed of all whitespace (`\s`, not `trim`,
+per D-38) and blanks become null, e.g. `wx_cond_basic` is blank in 5,397 events and airport ids
+like `"O69 "` are padded. A survey of the full bronze tables (2026-11-22) found the date text
+uniform: `ev_date` is `yyyy-MM-dd 00:00:00` in all 31,453 events (2008-01-01 to 2026-10-28,
+matching `ev_year`), as is `aircraft.date_last_insp` where present (20,955 of 32,010);
+`lchg_date` is a full timestamp; `ntsb_notf_date` is always null. So `ev_date`,
+`ntsb_notf_date` and `date_last_insp` become dates and `lchg_date` a timestamp. Timestamps are
+`TimestampNTZ`: Access stores wall-clock times with no zone, and a plain `TimestampType` would
+attach the session zone and show shifted times to readers elsewhere (a local test read 18:05:31
+back as 14:05:31 in EDT). `ev_time` and similar HHMM numbers stay as longs. Checks raise instead
+of fixing data: an unparseable date, a null key or a duplicate key stops the job, since a new
+snapshot that breaks these means the source changed and should not reach gold silently. Today
+`ev_year >= 2008` keeps every event, since `avall.mdb` starts in 2008.
