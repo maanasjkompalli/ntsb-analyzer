@@ -1,7 +1,7 @@
 # NTSB Accident Report Analyzer: Plan
 
 ## Context
-A portfolio/interview project: ingest NTSB aviation accident data through a Databricks medallion pipeline (Spark + Python, Parquet/Delta), use Claude to extract structured fields from report narratives, measure that extraction against the NTSB's own coded fields, and answer natural-language questions with cited, linked reports. See `docs/DECISIONS.md` for the reasoning behind each choice.
+An analysis pipeline for NTSB aviation accident data: it ingests the NTSB database through a medallion pipeline, uses an LLM to extract structured fields from accident narratives, measures that extraction against the NTSB’s own coded findings, and answers natural-language questions with cited reports. See `docs/DECISIONS.md` for the reasoning behind each choice.
 
 ## Step 0: Access (done)
 - `data.ntsb.gov` reachable from the cloud dev environment. Locally, no setup needed.
@@ -57,7 +57,7 @@ A source-controlled **Streamlit app** in the repo (`app/`), separate from the Sp
    - *Phase 2:* embeddings (sentence-transformers) + a FAISS similarity index over narrative chunks, for free-text questions the codes don't capture ("distracted by a passenger").
 4. The model writes the answer, citing NTSB numbers, **each linked to its report_url**. The UI also shows a cause-ranking chart and the source table.
 
-**Model providers (switchable via `NTSB_LLM_PROVIDER=anthropic|ollama`):** one `LLMProvider` interface (`complete_json(prompt, schema)`), with an `AnthropicProvider` (default, Claude via the Python SDK, key from env/secret, never committed) and an `OllamaProvider` (local model, e.g. a Llama/Qwen 7–8B). The same interface is used by the extraction job, so the eval can also compare local vs Claude extraction quality, which is a strong interview talking point.
+**Model providers (switchable via `NTSB_LLM_PROVIDER=anthropic|ollama`):** one `LLMProvider` interface (`complete_json(prompt, schema)`), with an `AnthropicProvider` (default, Claude via the Python SDK, key from env/secret, never committed) and an `OllamaProvider` (local model, e.g. a Llama/Qwen 7–8B). The same interface is used by the extraction job, so the eval can also compare local vs Claude extraction quality.
 
 **Offline mode:** the Q&A works with no internet once (a) gold Parquet is built, (b) the Ollama model was downloaded beforehand (plus the embedding model, once phase 2 exists). Still needs internet: NTSB ingestion, the Anthropic provider, and opening the report links themselves.
 
