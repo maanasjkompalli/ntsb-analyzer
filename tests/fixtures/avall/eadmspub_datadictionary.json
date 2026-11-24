@@ -1,5 +1,10 @@
 {
  "Length_eADMS": [
+  6.0,
+  6.0,
+  6.0,
+  6.0,
+  6.0,
   null,
   null,
   null,
@@ -49,9 +54,19 @@
   "eADMS Data",
   "eADMS Data",
   "eADMS Data",
+  "eADMS Data",
+  "eADMS Data",
+  "eADMS Data",
+  "eADMS Data",
+  "eADMS Data",
   "eADMS Data"
  ],
  "Table": [
+  "Events_Sequence",
+  "Events_Sequence",
+  "Events_Sequence",
+  "Events_Sequence",
+  "Events_Sequence",
   "Findings",
   "Findings",
   "Findings",
@@ -78,6 +93,11 @@
   "Findings"
  ],
  "Column": [
+  "Occurrence_Code",
+  "Occurrence_Code",
+  "Occurrence_Code",
+  "Occurrence_Code",
+  "Occurrence_Code",
   "findings_code",
   "findings_code",
   "findings_code",
@@ -127,9 +147,19 @@
   null,
   null,
   null,
+  null,
+  null,
+  null,
+  null,
+  null,
   null
  ],
  "code_iaids": [
+  "300xxx",
+  "350xxx",
+  "400xxx",
+  "550xxx",
+  "552xxx",
   "01046210XX",
   "01046310XX",
   "01057250XX",
@@ -156,6 +186,11 @@
   "xxxxxxxx99"
  ],
  "meaning": [
+  "Takeoff",
+  "Initial Climb",
+  "Enroute",
+  "Landing",
+  "Landing-Landing Roll",
   "Aircraft - Aircraft propeller/rotor - Main rotor system - Main rotor blade system",
   "Aircraft - Aircraft propeller/rotor - Main rotor drive - Engine/transmission coupling",
   "Aircraft - Aircraft power plant - Engine (turbine/turboprop) - Turbine section",
@@ -205,6 +240,11 @@
   "char",
   "char",
   "char",
+  "char",
+  "char",
+  "char",
+  "char",
+  "char",
   "char"
  ],
  "short_desc": [
@@ -231,9 +271,19 @@
   null,
   null,
   null,
+  null,
+  null,
+  null,
+  null,
+  null,
   null
  ],
  "Question_Def": [
+  "Used to identify the phase of flight associated with discrete events in the accident event sequence timeline",
+  "Used to identify the phase of flight associated with discrete events in the accident event sequence timeline",
+  "Used to identify the phase of flight associated with discrete events in the accident event sequence timeline",
+  "Used to identify the phase of flight associated with discrete events in the accident event sequence timeline",
+  "Used to identify the phase of flight associated with discrete events in the accident event sequence timeline",
   null,
   null,
   null,
@@ -260,6 +310,11 @@
   "Used to qualify or further explain causal findings. Modifier 99 can be applied to any findings code"
  ],
  "Code_meaning": [
+  null,
+  null,
+  null,
+  null,
+  null,
   "For reports of defective blades including attachment to the rotor head and heating mats on the blades for anti-icing. Also includes tilt rotor blades. Does not include the anti-icing system which is filed in JASC code 3060, or the rotor head which is file",
   "The drive shaft between the engine and the main gearbox including the clutch and freewheel units (if applicable), and tilt rotor interconnect system. Typical parts are clutch, shaft, coupling, bearing, boot, seal, sync shaft, pulley, pulley bracket, belt,",
   "The engine section which contains the turbine disc and associated nozzles and cases. Typical parts are case, disc, blade, nozzle, bearing, bearing cover, power turbine, shaft, tie bolts, seals, etc.",
@@ -286,6 +341,11 @@
   null
  ],
  "typeofchange": [
+  "FieldNew",
+  "FieldNew",
+  "FieldNew",
+  "FieldNew",
+  "FieldNew",
   null,
   null,
   null,
@@ -312,6 +372,11 @@
   "FieldNew"
  ],
  "Change_notes": [
+  "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
+  "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
+  "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
+  "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
+  "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
   "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
   "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",
   "New - With the implementation of eADMS in 2006, the \"Events_Sequence\" table will replace the \"Occurrences\" table and the \"Findings\" table will replace the \"Seq_of_events\" table.",

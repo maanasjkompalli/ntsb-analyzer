@@ -332,3 +332,26 @@ Survey of the full bronze tables, 2026-11-23:
   `cause_factor` would collide with `Cause_Factor`). The eval scores category match on all
   findings, all years, and causes vs factors only on 2008-2020, reporting that coverage. Ranking
   by causes only in the Q&A would drop every accident from 2021 on; decided at gold.
+
+**D-42. Phase and weather labels: the NTSB side of the eval, in the model's vocabulary.**
+Implements D-08 step 4. These are labels (the answer key the model is graded against), not model
+inputs: they are never shown to the extraction model (D-10).
+- **Phase** (`silver.flight_phase`, one row per silver aircraft, D-07 grain): the phase of the
+  aircraft's defining event (`Events_Sequence.Defining_ev`). Full data, 2026-11-23: 31,119
+  aircraft have exactly one defining event, 179 have none (151 of them a single occurrence,
+  which is used, `phase_source = 'only_occurrence'`; 28 several, left null), and 712 have no
+  sequence at all (null; not guessed). `phase_no` (text, 3 digits) is labeled by range into 12
+  labels (`PHASE_RANGES` in `silver/phase.py`): the NTSB main phases at multiples of 50, with
+  prior-to-flight, standing and pushback merged into `standing`, after-landing into `taxi`,
+  autorotation (601) into `emergency_descent`, post-impact and other into `other`, and 990 as
+  `unknown`. A `phase_no` outside the ranges fails the job: it is a closed set of about 50 codes.
+  Phase text comes only from the dictionary's `Events_Sequence` entries ("NNNxxx"); the
+  dictionary's 3-digit phase entries are an older system with overlapping numbers (550 there is
+  "Descent", here "Landing"). 553 and 601 are missing from the dictionary (605 and 590
+  occurrences) and come from a two-entry addendum.
+- **Weather** (`silver.events.weather`): `wx_cond_basic` VMC → `vmc` (24,494), IMC → `imc`
+  (1,242), Unk → `unknown` (320), null → null (5,397). `unknown` and null are different: the
+  investigator recorded "unknown" versus nothing was recorded, and nulls grow from 98 events in
+  2008 to about 460 a year now. Any other value fails the job. The eval scores weather only where
+  the NTSB label is `vmc` or `imc`, and phase only where it is not null or `unknown`; it reports
+  how many rows each rule leaves out.
