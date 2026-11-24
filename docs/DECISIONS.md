@@ -355,3 +355,36 @@ inputs: they are never shown to the extraction model (D-10).
   2008 to about 460 a year now. Any other value fails the job. The eval scores weather only where
   the NTSB label is `vmc` or `imc`, and phase only where it is not null or `unknown`; it reports
   how many rows each rule leaves out.
+
+**D-43. Silver task: rebuild every silver table from bronze each run, reconcile counts first.**
+`ntsb-bronze-to-silver` (`silver/bronze_to_silver.py`) is the job's second task, after bronze.
+It reads the six bronze inputs, builds `silver.events`, `aircraft`, `narratives`,
+`findings_normalized` and `flight_phase`, and overwrites them whole: bronze is a full snapshot
+and the tables are small, so a rebuild is simpler than tracking changes and always consistent.
+It runs even when bronze skips an already-ingested file (cheap, idempotent). On Databricks it
+creates `ntsb.silver` if missing (`CREATE SCHEMA IF NOT EXISTS`). Before anything is written,
+each table is reconciled with bronze: its row count must equal the bronze rows whose `ev_id` is
+in `silver.events`, a path independent of the joins that built it, so a join that drops rows
+(orphans, key mismatches) or duplicates them (fan-out) fails the run. Each run prints the
+counts below, read back from the written tables.
+First full run, 2026-11-23, serverless, about 3 minutes (bronze skipped):
+- Reconciled: events 31,453, aircraft 32,010, narratives 28,671, findings 73,371, flight phase
+  32,010; nothing dropped by `min_year` 2008.
+- Confirms D-38 with the strict `\S` check: `narr_source` accp 24,460, accf 4,205, none 6
+  (4,211 without `narr_accp` text); accf median 748 characters. The spot-check notebook passed
+  the D-38 rule on every row and wrote its 30-row sample (seed 42); a scan found no
+  probable-cause language in it.
+- Confirms D-40: 339 narratives flagged (1.2%); per pattern probable_cause 85, ntsb_determined
+  46, cause_of_accident 67, caused_accident 21, contributed_to_accident 211,
+  consistent_with_failure 2.
+- Confirms D-41: 159 findings decoded from the description (11 + 151, less 3 placard findings
+  that also have modifier 27); role cause 37,763, factor 5,757, null 29,851; rollup counts as
+  listed there.
+- D-42: phase from the defining event for 31,119 aircraft and the only occurrence for 151; null
+  for 740 (28 + 712). Labels: landing 8,973, enroute 5,765, maneuvering 3,751, takeoff 3,597,
+  approach 3,389, initial_climb 2,925, taxi 975, unknown 847, standing 642, emergency_descent
+  271, other 100, uncontrolled_descent 35 (the counts in `PHASE_RANGES` comments are defining
+  events only). Weather vmc 24,494, imc 1,242, unknown 320, null 5,397.
+Locally, Spark logs "Code grows beyond 64 KB" on the widest tables: whole-stage code generation
+falls back to interpreted execution for that stage. It is a performance fallback, not an error,
+and results are unaffected.

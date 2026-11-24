@@ -22,6 +22,14 @@ resources:
             package_name: ntsb_analyzer
             entry_point: ntsb-raw-to-bronze
             parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          environment_key: ntsb
+          python_wheel_task:
+            package_name: ntsb_analyzer
+            entry_point: ntsb-bronze-to-silver
+            parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
       environments:
         - environment_key: ntsb
           spec:

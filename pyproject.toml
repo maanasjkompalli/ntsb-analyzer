@@ -31,6 +31,7 @@ dev = ["ntsb-analyzer[local]", "pytest"]
 
 [project.scripts]
 ntsb-raw-to-bronze = "ntsb.bronze.raw_to_bronze:main"
+ntsb-bronze-to-silver = "ntsb.silver.bronze_to_silver:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
