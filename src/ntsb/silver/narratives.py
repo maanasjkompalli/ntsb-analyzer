@@ -21,6 +21,8 @@ from __future__ import annotations
 from pyspark.sql import Column, DataFrame
 from pyspark.sql import functions as F
 
+from ntsb.silver.clean import EXAMPLES
+
 ACCP, ACCF = "accp", "accf"
 COLUMNS = ["ev_id", "Aircraft_Key", "narr_factual", "narr_source", "leak_flag", "leak_phrases",
            "narr_accp", "narr_accf", "narr_cause"]
@@ -80,6 +82,6 @@ def check_factual_source(df: DataFrame) -> None:
         | ((F.col("narr_source") == ACCF) & ~F.col("narr_factual").eqNullSafe(F.col("narr_accf")))
         | (F.col("narr_source").isNull() & F.col("narr_factual").isNotNull())
     )
-    rows = bad.select("ev_id", "Aircraft_Key", "narr_source").limit(5).collect()
+    rows = bad.select("ev_id", "Aircraft_Key", "narr_source").limit(EXAMPLES).collect()
     if rows:
         raise ValueError(f"narr_factual breaks D-38 (accf only when accp is empty): {rows}")

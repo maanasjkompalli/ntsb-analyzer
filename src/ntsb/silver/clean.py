@@ -16,6 +16,15 @@ from pyspark.sql import types as T
 
 ACCESS_DATETIME = "yyyy-MM-dd HH:mm:ss"  # how access-parser renders Access dates (D-33)
 
+# How many example values a failed check puts in its error message. Detecting a problem needs
+# only one bad row; the examples are evidence for whoever reads the error. `collect()` brings
+# rows from the executors into the driver's memory, so the examples are capped: a broken
+# snapshot could otherwise ship thousands of values to the driver and into one unreadable
+# message. With `distinct()` Spark still scans every row (it must, to know values are
+# distinct), so the cap bounds what reaches the driver; without it, `limit` can also let Spark
+# stop early. Five is enough to see the pattern.
+EXAMPLES = 5
+
 
 def clean_strings(df: DataFrame) -> DataFrame:
     """Trim leading/trailing whitespace from every string column and turn blanks into null.
@@ -49,7 +58,7 @@ def parse_datetimes(df: DataFrame, table: str, dates: Sequence[str] = (),
     bad = {c: n for c, n in failures.items() if n}
     if bad:
         examples = {c: [r[0] for r in df.where(F.col(c).isNotNull() & parsed[c].isNull())
-                        .select(c).limit(3).collect()] for c in bad}
+                        .select(c).distinct().limit(EXAMPLES).collect()] for c in bad}
         raise ValueError(f"{table}: unparseable dates (expected {ACCESS_DATETIME}): {bad}, e.g. {examples}")
     return df.withColumns({
         c: F.to_date(parsed[c]) if c in dates else parsed[c].cast("timestamp_ntz") for c in parsed
@@ -64,6 +73,6 @@ def check_unique(df: DataFrame, table: str, keys: Sequence[str]) -> None:
     if null_keys:
         raise ValueError(f"{table}: {null_keys} rows with a null key in {list(keys)}")
     dups = df.groupBy(*keys).count().where(F.col("count") > 1)
-    examples = dups.limit(5).collect()
+    examples = dups.limit(EXAMPLES).collect()
     if examples:
         raise ValueError(f"{table}: duplicate keys {list(keys)}, e.g. {[tuple(r)[:-1] for r in examples]}")
