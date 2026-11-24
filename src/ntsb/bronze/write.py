@@ -15,6 +15,8 @@ from typing import Any
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import types as T
 
+from ntsb.tables import overwrite_table
+
 INGEST_TS = "_ingest_ts"
 SOURCE_FILE = "_source_file"
 
@@ -95,11 +97,6 @@ def write_bronze(df: DataFrame, target: str) -> None:
     avall.zip is a full snapshot each month, not a set of changes, so each table is replaced
     whole; re-running on the same file gives the same table. History is kept by the landed zips
     (D-31) and Delta's version history. The schema is replaced too, so a column the NTSB adds or
-    drops goes through. `target` is a filesystem path (contains "/", local runs) or a table
-    name (Unity Catalog on Databricks, e.g. `ntsb.bronze.events`).
+    drops goes through. `target` is a path or a table name (see `ntsb.tables`).
     """
-    writer = df.write.format("delta").mode("overwrite").option("overwriteSchema", "true")
-    if "/" in target:
-        writer.save(target)
-    else:
-        writer.saveAsTable(target)
+    overwrite_table(df, target)

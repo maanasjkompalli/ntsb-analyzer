@@ -9,6 +9,7 @@ from conftest import load_avall_fixture
 from ntsb.bronze.write import to_bronze_df, write_bronze
 from ntsb.config import table_target
 from ntsb.silver import bronze_to_silver as b2s
+from ntsb.tables import read_table
 
 TS = datetime(2026, 11, 20, 16, 0, 0)
 FIXTURES = {"events": "events", "aircraft": "aircraft", "narratives": "narratives", "findings": "Findings",
@@ -31,7 +32,7 @@ def bronze_written(spark, tmp_path):
 
 
 def silver(spark, config, table):
-    return b2s.read_table(spark, table_target(config, "silver", table))
+    return read_table(spark, table_target(config, "silver", table))
 
 
 def test_writes_every_silver_table_reconciled_with_bronze(spark, bronze_written):
@@ -72,7 +73,7 @@ def test_rerun_overwrites_instead_of_appending(spark, bronze_written):
 
 
 def test_reconcile_fails_when_a_join_loses_or_duplicates_rows(spark, bronze_written):
-    bronze_findings = b2s.read_table(spark, table_target(bronze_written, "bronze", "findings"))
+    bronze_findings = read_table(spark, table_target(bronze_written, "bronze", "findings"))
     kept = bronze_findings.select("ev_id").distinct()
     with pytest.raises(ValueError, match=r"silver.findings_normalized: 32 rows, expected 16"):
         b2s.reconcile("findings_normalized", bronze_findings, bronze_findings.unionByName(bronze_findings), kept)

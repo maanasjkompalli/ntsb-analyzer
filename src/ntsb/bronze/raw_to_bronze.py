@@ -25,6 +25,7 @@ from ntsb.bronze.raw import MDB_NAME, land_raw
 from ntsb.bronze.write import to_bronze_df, write_bronze
 from ntsb.config import Config, load_config, table_target
 from ntsb.spark import get_spark
+from ntsb.tables import append_table, read_table
 
 INGEST_LOG = "_ingest_log"
 _LOG_SCHEMA = T.StructType([
@@ -68,7 +69,7 @@ def is_ingested(spark: SparkSession, log_target: str, source_file: str) -> bool:
     """True if the ingest log records `source_file`. A log row is written only after every table
     of that file is written, so a run that failed partway is not mistaken for done."""
     try:
-        log = spark.read.format("delta").load(log_target) if "/" in log_target else spark.read.table(log_target)
+        log = read_table(spark, log_target)
         return log.where(log.source_file == source_file).limit(1).count() > 0
     except AnalysisException:  # no log yet: nothing has been ingested
         return False
@@ -76,9 +77,7 @@ def is_ingested(spark: SparkSession, log_target: str, source_file: str) -> bool:
 
 def record_ingest(spark: SparkSession, log_target: str, source_file: str, sha256: str,
                   ingest_ts: datetime, counts: dict[str, int]) -> None:
-    row = spark.createDataFrame([(source_file, sha256, ingest_ts, counts)], _LOG_SCHEMA)
-    writer = row.write.format("delta").mode("append")
-    writer.save(log_target) if "/" in log_target else writer.saveAsTable(log_target)
+    append_table(spark.createDataFrame([(source_file, sha256, ingest_ts, counts)], _LOG_SCHEMA), log_target)
 
 
 def run(spark: SparkSession, config: Config, force: bool = False) -> dict:

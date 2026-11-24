@@ -23,18 +23,9 @@ from ntsb.silver.findings import silver_findings
 from ntsb.silver.narratives import silver_narratives
 from ntsb.silver.phase import silver_flight_phase
 from ntsb.spark import get_spark
+from ntsb.tables import overwrite_table, read_table
 
 BRONZE_INPUTS = ["events", "aircraft", "narratives", "findings", "events_sequence", "eadmspub_datadictionary"]
-
-
-def read_table(spark: SparkSession, target: str) -> DataFrame:
-    """A Delta path (local runs, contains "/") or a Unity Catalog table name."""
-    return spark.read.format("delta").load(target) if "/" in target else spark.read.table(target)
-
-
-def overwrite_table(df: DataFrame, target: str) -> None:
-    writer = df.write.format("delta").mode("overwrite").option("overwriteSchema", "true")
-    writer.save(target) if "/" in target else writer.saveAsTable(target)
 
 
 def reconcile(table: str, bronze: DataFrame, silver: DataFrame, kept_events: DataFrame) -> dict:
