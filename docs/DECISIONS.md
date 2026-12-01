@@ -400,7 +400,14 @@ output cut off at `max_tokens`) are recorded per row from the API's `stop_reason
 verbatim quote per factor (checkable against the narrative, read in the D-16 review) and
 `confidence` lets the eval check calibration. Prompt v1 (`llm/prompts/v1.py`) defines every label
 in general terms, written from the code hierarchy each label rolls up; it describes the
-vocabulary, never an accident. It asks for the phase of the defining event (D-42), not where the
+vocabulary, never an accident. The category definitions were checked against the most common
+sections and subsections of each rollup in the full findings data (2026-12-01, before any
+extraction ran) and corrected where the first draft was wrong: light conditions (dark night 467,
+glare 118) and carburetor-icing conditions (456) are `weather`, not `other`; fuel planning (732)
+and preflight inspection (568) are `personnel_task_performance`; `personnel_decision` covers
+actions done incorrectly, late, not at all or forgotten (about 4,000 findings), not only
+decisions; trees, wires and birds are `terrain_obstacles_surface`; aircraft design and
+manufacture are `organizational`. It asks for the phase of the defining event (D-42), not where the
 aircraft came to rest, and notes that a loss of control usually spans
 `aircraft_control_performance` and `personnel_task_performance`, the NTSB's own convention
 (D-41). The system prompt is identical across requests, so it can be cached. The input guard

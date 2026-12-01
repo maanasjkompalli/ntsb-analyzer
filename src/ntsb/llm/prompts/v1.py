@@ -27,39 +27,51 @@ PHASE_GUIDE = {
     "unknown": "the narrative does not establish the phase",
 }
 
-# Keys must equal `ROLLUPS` (silver/findings.py); a test checks it.
+# Keys must equal `ROLLUPS` (silver/findings.py); a test checks it. Checked against the full
+# findings data (2026-12-01): each entry names the sections and subsections that hold most of the
+# category's findings, e.g. dark night and carburetor-icing conditions are weather, fuel planning
+# and preflight inspection are task performance, and a delayed or omitted action is a decision.
 CATEGORY_GUIDE = {
     "aircraft_control_performance": "what the aircraft did: airspeed, altitude, directional control, descent "
                                     "rate, clearance, crosswind correction or other flight parameters not "
-                                    "achieved or maintained; aircraft performance or capability exceeded",
-    "aircraft_systems": "failure or malfunction of aircraft systems or hardware: flight controls, landing "
-                        "gear, brakes, electrical, hydraulic, fuel system hardware, instruments, avionics",
-    "aircraft_structure": "fuselage, wings, empennage, doors, windows: structural failure or damage that led "
-                          "to the accident",
-    "aircraft_powerplant": "engine, propeller or rotor system failure or malfunction (mechanical cause)",
+                                    "achieved or maintained; the aircraft's performance or capability exceeded",
+    "aircraft_systems": "failure or malfunction of aircraft systems or hardware: landing gear and brakes, fuel "
+                        "system hardware, flight controls, electrical, hydraulic, ice and rain protection, "
+                        "instruments, equipment and furnishings",
+    "aircraft_structure": "structural failure or damage that led to the accident: wings, fuselage, doors, "
+                          "empennage, windows and windshield, nacelles, balloon envelope",
+    "aircraft_powerplant": "a mechanical problem in the engine (reciprocating or turbine), engine fuel "
+                           "control, ignition, engine controls, propeller or rotor system",
     "fuel_fluids": "fuel exhaustion, fuel starvation, fuel contamination or the wrong fuel; oil or other "
                    "fluid problems",
-    "maintenance": "maintenance, inspection, installation or servicing of the aircraft, or actions of "
-                   "maintenance personnel",
-    "personnel_physical": "a person's physical state: impairment, alcohol or drugs, incapacitation, fatigue, "
-                          "medical condition",
-    "personnel_attention_perception": "a person's attention or perception: distraction, lack of situational "
-                                      "awareness, spatial disorientation, not seeing or monitoring",
-    "personnel_experience_knowledge": "a person's experience, training, knowledge or proficiency",
-    "personnel_decision": "a person's decisions and judgment: continuing into bad weather, the decision to "
-                          "take off, land or go around, fuel planning choices, risk assessment",
+    "maintenance": "maintenance, inspection, repair or installation work on the aircraft, or what maintenance "
+                   "personnel did; ground handling: parking and securing, towing, loading",
+    "personnel_physical": "a person's physical state: impairment by alcohol, drugs or medication, "
+                          "incapacitation, health, fatigue, sensory limitations",
+    "personnel_attention_perception": "a person's attention, perception and mental state: distraction, not "
+                                      "monitoring, lack of situational awareness, spatial disorientation or "
+                                      "visual illusion, attitude such as complacency, emotional state",
+    "personnel_experience_knowledge": "a person's experience, qualifications, knowledge or training",
+    "personnel_decision": "a person's decisions and actions: poor decision making or judgment, not recognizing "
+                          "a situation, an action performed incorrectly, done too late, not done at all or "
+                          "forgotten, or the wrong action chosen",
     "personnel_task_performance": "how a person carried out a task: control of the aircraft, use of "
-                                  "checklists, equipment or information, planning, communication, "
-                                  "following procedures or instructions",
-    "terrain_obstacles_surface": "terrain, obstacles (wires, trees, structures) and runway or landing-area "
-                                 "surface and condition",
-    "weather": "wind, gusts, turbulence, icing, low ceiling or visibility, density altitude, thunderstorms, "
-               "other weather phenomena",
-    "organizational": "an operator's, company's or regulator's policies, procedures, oversight, training "
-                      "programs or safety programs",
+                                  "equipment, systems, checklists and procedures; planning and preparation "
+                                  "(fuel planning, weather planning, weight and balance, performance "
+                                  "calculations); preflight inspection; communication; workload management",
+    "terrain_obstacles_surface": "terrain, objects and animals struck or encountered (trees, wires, fences, "
+                                 "signs, birds, wildlife), and the runway or landing-area surface and its "
+                                 "condition",
+    "weather": "wind and gusts, turbulence, low ceiling, visibility or precipitation, convective weather; "
+               "temperature and pressure effects (conditions conducive to carburetor or structural icing, "
+               "high density altitude); light conditions (dark night, glare, flat light)",
+    "organizational": "an operator's, company's, manufacturer's or regulator's role: policies and procedures, "
+                      "oversight, training and safety programs, record keeping, aircraft design, manufacture "
+                      "or certification",
     "undetermined": "the narrative states that the reason could not be determined",
-    "other": "a contributing issue that fits none of the other categories, such as lighting or the task "
-             "environment",
+    "other": "an issue that fits none of the other categories: airport facilities or design, air traffic "
+             "control or operating procedures, communication systems, the cockpit workspace, time or "
+             "operational pressures, an intentional act",
 }
 
 
