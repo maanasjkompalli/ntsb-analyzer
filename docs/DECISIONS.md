@@ -388,3 +388,26 @@ First full run, 2026-11-23, serverless, about 3 minutes (bronze skipped):
 Locally, Spark logs "Code grows beyond 64 KB" on the widest tables: whole-stage code generation
 falls back to interpreted execution for that stage. It is a performance fallback, not an error,
 and results are unaffected.
+
+**D-44. Extraction contract: schema in the silver vocabulary, prompt v1, a fixed input, Opus 5.5.**
+Implements D-09 and D-10's guard; updates D-13. Each narrative's answer is a JSON object
+(`llm/schema.py`): `phase_of_flight`, `weather_condition`, `engine_count`,
+`contributing_factors` (a list of `{category, role, evidence}`) and `confidence`. Its enums are
+imported from silver (`PHASES`, `WEATHER`, `ROLLUPS`), so predictions and labels share one
+vocabulary by construction. The schema is sent as a structured output (`output_config.format`),
+so every successful answer parses and uses only those values; the remaining failures (a refusal,
+output cut off at `max_tokens`) are recorded per row from the API's `stop_reason`. `evidence` is a
+verbatim quote per factor (checkable against the narrative, read in the D-16 review) and
+`confidence` lets the eval check calibration. Prompt v1 (`llm/prompts/v1.py`) defines every label
+in general terms, written from the code hierarchy each label rolls up; it describes the
+vocabulary, never an accident. It asks for the phase of the defining event (D-42), not where the
+aircraft came to rest, and notes that a loss of control usually spans
+`aircraft_control_performance` and `personnel_task_performance`, the NTSB's own convention
+(D-41). The system prompt is identical across requests, so it can be cached. The input guard
+(`llm/inputs.py`): extraction starts from `extraction_input`, which keeps only `ev_id`,
+`Aircraft_Key` and `narr_factual`, and `user_message` takes the narrative text alone; tests
+check the column list and that no fixture prompt contains its probable cause. Run choices
+(2026-12-01): `claude-opus-5-5` for the sample; the job runs on Databricks with the API key in a
+secret scope (D-27: `api.anthropic.com` is reachable); synchronous calls for the sample, the
+Message Batches API for the full run; a 1,500-row sample stratified by NTSB phase x weather
+(D-12). The Ollama provider is deferred: Anthropic only for now (updates D-13).
