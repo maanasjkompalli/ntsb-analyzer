@@ -11,3 +11,5 @@ source:
   landing_dir: /Volumes/ntsb/bronze/raw   # Unity Catalog Volume (D-31)
 llm:
   provider: anthropic
+  secret_scope: ntsb            # Databricks secret scope holding the API key (D-48)
+  secret_key: anthropic_api_key

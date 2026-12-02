@@ -472,3 +472,25 @@ error and every stored answer comes from one model (`served_model` is still reco
 `medium`, set explicitly; thinking is on by default. A 20-row trial runs before the sample to
 measure the real cost per row. Long term, extraction may move to a local Ollama model only (free);
 `extract(narrative) -> Extraction` stays the one interface a provider has to implement.
+
+**D-48. Extraction job: pending rows only, appended with checkpoints, sent from a driver thread pool.**
+`ntsb-extract` (`llm/extract.py`) is the `extract` task of the on-demand `ntsb-extraction` job,
+after `sample`. It reads `extraction_input` for the sampled keys and gives each row
+`input_hash = sha2(narr_factual, 256)`. Rows that already have a successful answer for the same
+`(model, prompt_version, input_hash)` are skipped, so re-running a finished job calls nothing, a
+failed row is retried, and a narrative the NTSB edits is extracted again. Pending rows (at most
+`limit`, a job parameter defaulting to `all`) are collected to the driver and sent from 8
+threads: the calls are network-bound, and 1,500 rows fit easily on the driver (the full run is
+planned on the Message Batches API instead). Results, failures included, are appended to
+`silver.extractions` every 100 rows, so a crash loses at most one chunk of paid work; a setup
+failure writes what finished, then stops. Every attempt is kept; `latest_answers` gives the
+newest success per row for one model and prompt version, which the eval reads. The API key comes
+from the `ntsb` secret scope (`anthropic_api_key`), named in `conf/databricks.yaml`, through
+`dbutils.secrets`; it is never printed or stored. Each run reports tokens and an estimated cost
+from per-model prices. Spark Connect resolves a table lazily, at the first action, so the
+first-run check for `silver.extractions` forces resolution (`.schema`) inside its `try`; locally
+classic Spark fails at the read itself. First run, 2026-12-02, `limit=20` (the first 20 keys, all
+early 2008, so a smoke test rather than a score): 20 answered, no errors, 17.8 s, $0.011 ($0.00055
+per row, so about $0.83 for the sample). Per row: about 1,770 uncached input tokens (narratives run
+longer than the 600 assumed in D-47), a 2.7k-token cached system prompt (written once by each of
+the first 8 parallel calls, then read), about 450 output tokens.

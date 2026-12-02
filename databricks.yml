@@ -37,10 +37,14 @@ resources:
             dependencies:
               - ./dist/*.whl
 
-    # On demand, not monthly: extraction costs money per row (D-46).
-    #   databricks bundle run ntsb_extraction -t dev
+    # On demand, not monthly: extraction costs money per row (D-46, D-48).
+    #   databricks bundle run ntsb_extraction -t dev --params limit=20   # paid trial
+    #   databricks bundle run ntsb_extraction -t dev                     # every pending row
     ntsb_extraction:
       name: ntsb-extraction
+      parameters:
+        - name: limit
+          default: all
       tasks:
         - task_key: sample
           environment_key: ntsb
@@ -48,6 +52,15 @@ resources:
             package_name: ntsb_analyzer
             entry_point: ntsb-extraction-sample
             parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
+        - task_key: extract
+          depends_on:
+            - task_key: sample
+          environment_key: ntsb
+          python_wheel_task:
+            package_name: ntsb_analyzer
+            entry_point: ntsb-extract
+            parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml",
+                         "--limit", "{{job.parameters.limit}}"]
       environments:
         - environment_key: ntsb
           spec:

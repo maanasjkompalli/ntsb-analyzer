@@ -49,9 +49,10 @@ class Extraction:
     error: str | None
     stop_reason: str | None = None
     served_model: str | None = None
-    input_tokens: int | None = None
+    input_tokens: int | None = None  # uncached input only
+    cache_write_tokens: int | None = None
     cache_read_tokens: int | None = None
-    output_tokens: int | None = None
+    output_tokens: int | None = None  # thinking + answer
     request_id: str | None = None
 
 
@@ -89,6 +90,7 @@ class ClaudeExtractor:
             "stop_reason": response.stop_reason,
             "served_model": response.model,
             "input_tokens": usage.input_tokens,
+            "cache_write_tokens": usage.cache_creation_input_tokens,
             "cache_read_tokens": usage.cache_read_input_tokens,
             "output_tokens": usage.output_tokens,
             "request_id": getattr(response, "_request_id", None),

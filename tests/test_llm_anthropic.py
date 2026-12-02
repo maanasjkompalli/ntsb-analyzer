@@ -28,7 +28,8 @@ def response(stop_reason="end_turn", text=json.dumps(ANSWER), category=None, mod
         stop_details=SimpleNamespace(category=category) if stop_reason == "refusal" else None,
         model=model,
         content=[SimpleNamespace(type="thinking", thinking=""), SimpleNamespace(type="text", text=text)],
-        usage=SimpleNamespace(input_tokens=900, cache_read_input_tokens=1500, output_tokens=300),
+        usage=SimpleNamespace(input_tokens=900, cache_creation_input_tokens=0,
+                              cache_read_input_tokens=1500, output_tokens=300),
         _request_id="req_1",
     )
 
@@ -72,8 +73,8 @@ def test_system_prompt_is_the_same_for_every_row():
 def test_answer_is_parsed_with_usage_and_served_model():
     result = ClaudeExtractor(client=FakeClient(response())).extract("Narrative.")
     assert result.answer == ANSWER and result.error is None
-    assert (result.served_model, result.input_tokens, result.cache_read_tokens, result.output_tokens) == \
-        (MODEL, 900, 1500, 300)
+    assert (result.served_model, result.input_tokens, result.cache_write_tokens, result.cache_read_tokens,
+            result.output_tokens) == (MODEL, 900, 0, 1500, 300)
 
 
 @pytest.mark.parametrize("stop_reason, category, error", [
