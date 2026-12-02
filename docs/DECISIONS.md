@@ -459,3 +459,16 @@ weights sum to 27,952, no row from a shared-text event or outside the eligible s
 Not stratified, so in natural proportion: `narr_source` accp 1,334 / accf 166; `leak_flag` true
 on 16 rows only, so the with/without-flag gap says little at this size (339 flagged in the full
 run); 1,184 rows from 2008-2020, where cause vs factor can be scored (D-41).
+
+**D-47. Extract with Claude Haiku 5.5, within a ~$5/month API budget.**
+Updates D-44 (model) and D-45 (fallbacks). The Anthropic API is billed per token, separately
+from a claude.ai subscription, and the budget is about $5 a month. Estimated per 1,500-row
+sample (about 1.5k cached system-prompt tokens, 600 narrative tokens and 1k output tokens per
+row, thinking included): Opus 5.5 ~$35, Sonnet 5.5 ~$18, Haiku 5.5 ~$1 ($0.10 / $0.50 per million
+input / output tokens). Haiku 5.5 runs the whole sample and leaves room for prompt iterations;
+Opus would fit only about 150 rows, too few for per-class metrics. Haiku 5.5 has no server-side
+refusal fallback, so the `fallbacks` parameter and its beta are dropped: a refusal is a per-row
+error and every stored answer comes from one model (`served_model` is still recorded). Effort stays
+`medium`, set explicitly; thinking is on by default. A 20-row trial runs before the sample to
+measure the real cost per row. Long term, extraction may move to a local Ollama model only (free);
+`extract(narrative) -> Extraction` stays the one interface a provider has to implement.

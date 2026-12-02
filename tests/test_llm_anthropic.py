@@ -1,5 +1,5 @@
 """ClaudeExtractor against a fake client: the request it sends and how it records each outcome.
-No network: the fake stands in for `client.beta.messages.create`."""
+No network: the fake stands in for `client.messages.create`."""
 
 import json
 from types import SimpleNamespace
@@ -39,7 +39,7 @@ class FakeClient:
     def __init__(self, outcome):
         self.requests = []
         self.outcome = outcome
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.messages = SimpleNamespace(create=self._create)
 
     def _create(self, **params):
         self.requests.append(params)
@@ -52,7 +52,8 @@ def test_request_sends_the_narrative_and_nothing_else_per_row():
     client = FakeClient(response())
     ClaudeExtractor(client=client).extract("The pilot reported a gusting crosswind.")
     (req,) = client.requests
-    assert req["model"] == MODEL == "claude-opus-5-5"
+    assert req["model"] == MODEL == "claude-haiku-5-5"
+    assert "fallbacks" not in req and "betas" not in req  # Haiku 5.5 has no server-side fallback
     assert req["system"][0]["text"] == SYSTEM
     assert req["messages"] == [{"role": "user", "content": user_message("The pilot reported a gusting crosswind.")}]
     assert req["output_config"]["format"] == {"type": "json_schema", "schema": EXTRACTION_SCHEMA}
@@ -73,11 +74,6 @@ def test_answer_is_parsed_with_usage_and_served_model():
     assert result.answer == ANSWER and result.error is None
     assert (result.served_model, result.input_tokens, result.cache_read_tokens, result.output_tokens) == \
         (MODEL, 900, 1500, 300)
-
-
-def test_fallback_answer_records_the_model_that_served_it():
-    result = ClaudeExtractor(client=FakeClient(response(model="claude-opus-4-8"))).extract("Narrative.")
-    assert result.answer == ANSWER and result.served_model == "claude-opus-4-8"
 
 
 @pytest.mark.parametrize("stop_reason, category, error", [

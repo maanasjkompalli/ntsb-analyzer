@@ -1,4 +1,4 @@
-"""Claude as the extraction model: one narrative in, one result out (D-13, D-44, D-45).
+"""Claude as the extraction model: one narrative in, one result out (D-13, D-44, D-45, D-47).
 
 `ClaudeExtractor.extract(narrative)` sends the fixed system prompt plus the narrative, with the
 answer schema as a structured output, and returns an `Extraction`: the parsed answer, or an
@@ -25,18 +25,18 @@ import anthropic
 from ntsb.llm.prompts import v1 as prompt
 from ntsb.llm.schema import EXTRACTION_SCHEMA
 
-MODEL = "claude-opus-5-5"
-# Effort sets how much the model thinks before answering. Opus 5.5 defaults to medium; it is set
-# explicitly so a change of API default can't silently change the run. A prompt version can be
-# compared at another effort later.
+# Haiku 5.5 fits the ~$5/month budget: about $1 for the 1,500-row sample versus ~$35 on Opus 5.5
+# (D-47). It has no server-side refusal fallback, so a refusal is a per-row error and every
+# stored answer comes from this one model.
+MODEL = "claude-haiku-5-5"
+# Effort sets how much the model thinks before answering (thinking is on by default on Haiku 5.5).
+# Its default is medium; it is set explicitly so a change of API default can't silently change
+# the run. A prompt version can be compared at another effort later.
 EFFORT = "medium"
 # Ceiling for thinking plus the answer. The answer is a few hundred tokens; the rest is room to
 # think. Hitting it is recorded as a per-row error, never a truncated answer.
 MAX_TOKENS = 16000
 MAX_RETRIES = 5  # SDK retries with backoff on 408/409/429/5xx and connection errors (default 2)
-# If Opus declines a request, the API re-runs it on a fallback model within the same call.
-# `served_model` records which model answered, so the eval can keep only Opus's answers.
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 FATAL = (anthropic.AuthenticationError, anthropic.PermissionDeniedError,
          anthropic.NotFoundError, anthropic.BadRequestError)
@@ -65,8 +65,6 @@ def request_params(narrative: str) -> dict[str, Any]:
         "system": [{"type": "text", "text": prompt.SYSTEM, "cache_control": {"type": "ephemeral"}}],
         "messages": [{"role": "user", "content": prompt.user_message(narrative)}],
         "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": EXTRACTION_SCHEMA}},
-        "betas": [FALLBACK_BETA],
-        "fallbacks": "default",
     }
 
 
@@ -80,7 +78,7 @@ class ClaudeExtractor:
 
     def extract(self, narrative: str) -> Extraction:
         try:
-            response = self.client.beta.messages.create(**request_params(narrative))
+            response = self.client.messages.create(**request_params(narrative))
         except FATAL:
             raise
         except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
