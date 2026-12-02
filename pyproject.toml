@@ -13,6 +13,7 @@ dependencies = [
     "pyyaml",
     "requests",
     "access-parser==0.0.6",  # pinned: 0.0.x library, verified on avall.mdb (D-30)
+    "anthropic>=2.16,<3",    # extraction runs on Databricks; 2.16 has server-side fallbacks (D-45)
 ]
 
 [project.optional-dependencies]
@@ -25,7 +26,6 @@ local = [
     "numpy<2",
     "pyarrow<20",
 ]
-llm = ["anthropic"]
 app = ["streamlit"]
 dev = ["ntsb-analyzer[local]", "pytest"]
 

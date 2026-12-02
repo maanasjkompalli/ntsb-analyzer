@@ -418,3 +418,20 @@ check the column list and that no fixture prompt contains its probable cause. Ru
 secret scope (D-27: `api.anthropic.com` is reachable); synchronous calls for the sample, the
 Message Batches API for the full run; a 1,500-row sample stratified by NTSB phase x weather
 (D-12). The Ollama provider is deferred: Anthropic only for now (updates D-13).
+
+**D-45. Claude provider: one request per narrative, failures recorded per row, fallback model recorded.**
+`ClaudeExtractor` (`llm/providers/anthropic.py`) sends `claude-opus-5-5` the cached system prompt,
+the narrative as the only user content, and the answer schema as a structured output, at effort
+`medium` (Opus 5.5's default, set explicitly) with `max_tokens` 16,000 (room to think; the answer
+is a few hundred tokens). The SDK retries 408/409/429/5xx and connection errors up to 5 times with
+backoff. What happens after that is split by cause: per-row failures (a refusal, `max_tokens`
+reached, a rate limit or server error that outlasted the retries, a dropped connection) are
+returned as an `Extraction` with `error` set and stored, so a re-run retries only those rows; setup
+failures (bad key, missing permission, unknown model, malformed request) raise and stop the run,
+since every row would fail the same way. Server-side refusal fallbacks are on
+(`fallbacks="default"`, beta `server-side-fallback-2026-07-01`): a declined request is re-run on a
+fallback model in the same call rather than lost. Because that answer comes from another model,
+every result records `served_model`, and the eval reports Opus-only metrics alongside. Usage
+(input, cache-read and output tokens) and the request id are kept per row for cost tracking and
+support. `anthropic` moves from the `llm` extra into the wheel's dependencies: serverless doesn't
+ship it.
