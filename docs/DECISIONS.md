@@ -494,3 +494,26 @@ early 2008, so a smoke test rather than a score): 20 answered, no errors, 17.8 s
 per row, so about $0.83 for the sample). Per row: about 1,770 uncached input tokens (narratives run
 longer than the 600 assumed in D-47), a 2.7k-token cached system prompt (written once by each of
 the first 8 parallel calls, then read), about 450 output tokens.
+
+**D-49. Eval: per-field scopes, weighted rates with raw support, slices, stable disagreement sample.**
+Implements D-14 to D-16 (`eval/rows.py`, `eval/metrics.py`). `eval_rows` puts each sampled
+aircraft's latest answer next to its NTSB labels by `(ev_id, Aircraft_Key)` (weather by `ev_id`),
+with a scope per field: phase where the NTSB phase is known (not null or `unknown`), weather where
+it is `vmc` or `imc`, engine count where `num_eng` is recorded, categories where the aircraft has at
+least one finding, cause vs factor where a role was recorded (2008-2020). Outside a scope there is
+no answer key, so the row is left out, not counted as a miss; inside it, a model `unknown` or null
+counts as wrong for accuracy and shows up separately as lower coverage (`accuracy_when_answered`
+isolates the two). In the sample: 334 of 1,500 aircraft have no findings, 228 no `num_eng`, 851 a
+recorded role. Metrics: accuracy, coverage, per-class precision / recall / F1 and macro F1 for the
+single-label fields; per-category precision / recall / F1 plus micro and macro averages for
+categories, causes and factors (each in-scope aircraft is one yes/no decision per category); the
+share of evidence quotes found verbatim in the narrative and category precision for verbatim vs
+other quotes; the phase confusion matrix (NTSB rows x model columns). Every metric is computed for
+the slices `all`, `no_leak_flag` (D-40), `accp` and `accf` (D-38). Corrects D-46: per-class rates
+are not weight-free, since strata are phase x weather and rows of one class carry different
+weights; every rate is therefore weighted by `sample_weight` (an estimate for all eligible
+accidents) and reported with `support`, the raw row count behind it, plus an unweighted accuracy
+for comparison. For the manual review (D-16), 50 in-scope disagreements (20 phase, 10 weather, 20
+categories, no row twice) are chosen in a stable hash order. Metric math is pandas on the
+driver: the eval rows are 1,500 small rows. The Python `F.instr` takes only a literal search
+string, so the per-quote verbatim check is a SQL `transform` with `instr`.
