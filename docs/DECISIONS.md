@@ -435,3 +435,27 @@ every result records `served_model`, and the eval reports Opus-only metrics alon
 (input, cache-read and output tokens) and the request id are kept per row for cost tracking and
 support. `anthropic` moves from the `llm` extra into the wheel's dependencies: serverless doesn't
 ship it.
+
+**D-46. Extraction sample: 1,500 aircraft, phase x weather strata with a floor, frozen.**
+Implements D-12 (`llm/sample.py`, `silver.extraction_sample`). Eligible: aircraft with factual
+text, except where one narrative is shared by several aircraft of the same event (353 events, 711
+rows): the model can't tell which aircraft to answer for, while phase and engine count are labeled
+per aircraft; the 90 events where each aircraft has its own narrative stay in. That leaves 27,952
+eligible aircraft in 50 non-empty NTSB phase x weather cells (null labels form a `none` cell),
+from 7,916 (`landing x vmc`) down to 1. Each cell gets `min(10, size)` rows (454 in all), and the
+rest is shared in proportion to size by the largest-remainder method, so the total is exactly
+1,500. Within a cell, rows are taken in order of `xxhash64(seed, keys)`, which picks the same rows
+however Spark partitions the data (`rand(seed)` does not). Each row carries `sample_weight` = cell
+rows / rows drawn; per-class metrics need no weights, overall figures are weighted averages. The
+table holds keys and strata only; the extraction job reads text through `extraction_input`. It is
+built once and left alone on later runs unless forced (`--force`), so a monthly refresh never
+replaces rows that already have extractions. Runs as the `sample` task of a separate
+`ntsb-extraction` job, on demand rather than monthly, since extraction costs money per row.
+First build, 2026-12-02 (about 1.5 minutes): 1,500 rows; by phase landing 357, enroute 224,
+maneuvering 168, takeoff 160, approach 155, initial_climb 140, taxi 63, none 57, standing 54,
+unknown 50, emergency_descent 31, other 22, uncontrolled_descent 19 (a random 1,500 would hold
+about 2); by weather vmc 1,043, none 209, imc 144 (random: about 65), unknown 104. Checked in SQL:
+weights sum to 27,952, no row from a shared-text event or outside the eligible set, keys unique.
+Not stratified, so in natural proportion: `narr_source` accp 1,334 / accf 166; `leak_flag` true
+on 16 rows only, so the with/without-flag gap says little at this size (339 flagged in the full
+run); 1,184 rows from 2008-2020, where cause vs factor can be scored (D-41).
