@@ -32,6 +32,11 @@ def spark(tmp_path_factory):
         # Tables written by name (saveAsTable) go here, not into ./spark-warehouse in the repo.
         .config("spark.sql.warehouse.dir", str(tmp_path_factory.mktemp("warehouse")))
         .config("spark.ui.enabled", "false")
+        # One session serves the whole run, and Delta keeps every table's log metadata it has
+        # seen. At the default 1 GB heap the suite (219 tests by Dec 2026) ran out partway
+        # through: the JVM spent its time in garbage collection, a test stalled for hours, then
+        # the JVM died and every later test failed with "Connection refused".
+        .config("spark.driver.memory", "4g")
     )
     session = configure_spark_with_delta_pip(builder).getOrCreate()
     session.sparkContext.setLogLevel("ERROR")
