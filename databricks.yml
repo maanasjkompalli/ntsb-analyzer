@@ -38,6 +38,14 @@ resources:
             package_name: ntsb_analyzer
             entry_point: ntsb-silver-to-gold
             parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
+        - task_key: export  # gold as Parquet for the app (D-52)
+          depends_on:
+            - task_key: gold
+          environment_key: ntsb
+          python_wheel_task:
+            package_name: ntsb_analyzer
+            entry_point: ntsb-export-gold
+            parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
       environments:
         - environment_key: ntsb
           spec:
@@ -76,6 +84,14 @@ resources:
           python_wheel_task:
             package_name: ntsb_analyzer
             entry_point: ntsb-eval
+            parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
+        - task_key: export  # refreshed eval tables for the app's Eval tab (D-52)
+          depends_on:
+            - task_key: eval
+          environment_key: ntsb
+          python_wheel_task:
+            package_name: ntsb_analyzer
+            entry_point: ntsb-export-gold
             parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
       environments:
         - environment_key: ntsb
