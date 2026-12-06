@@ -552,3 +552,31 @@ rows plus the 20-row trial: 1,500 answered, no errors, $0.63 in all, 9 minutes; 
 Candidates for prompt v2: phase boundary definitions (takeoff vs initial climb, maneuvering vs
 enroute, approach vs landing), the NTSB's cause vs factor convention, and when to use
 `undetermined`; weather coverage is largely limited by the text.
+
+**D-51. Gold: accident_facts per aircraft, cause_stats per group; report links only where verified.**
+Implements D-18 and the gold half of the plan (`gold/facts.py`, `gold/silver_to_gold.py`), as the
+`gold` task after `silver` in the monthly pipeline. `gold.accident_facts` has one row per silver
+aircraft (checked before writing): NTSB number, date, place, injuries, light, aircraft make /
+model / category / engines (and `engines` grouped 0, 1, 2, 3+, unknown), damage, FAR part, the
+labels (phase, weather, cause categories as `categories` / `causes` / `factors`), the probable
+cause text for display (`narr_cause`, never a model input, D-10), the latest answers for the
+current model and prompt version where the aircraft was extracted (`pred_*`, null columns before
+the first extraction), and `report_url`. `gold.cause_stats` counts aircraft, not findings, by
+`basis` (`any`: every finding, all years; `cause` / `factor`: by recorded role, 2008-2020) x phase
+x engines x aircraft category x weather x category, with fatal-aircraft counts; missing labels
+group as `none`. Rankings come only from the NTSB labels; predictions are display-only.
+Report links (2026-12-02): the CAROL report
+`https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/{case}/pdf`
+opened in a browser for case 199500 shows ERA25LA088 (Naples, FL, 2025-01-01), the accident with
+`ev_id` 20250102199500. The case number is the last 6 digits of all-digit `ev_id`s (Oct 2016 on,
+10,127 events). Older `ev_id`s ("20080117X00068", 21,424 events, 2008 to Sept 2020) contain no
+case number, and no other format resolved: the legacy `ntsb.gov/Pages/brief.aspx?ev_id=` page
+returns "Page Not Found" with HTTP 200, and the docket search
+(`data.ntsb.gov/Docket/?NTSBNumber=`) finds neither a 2008 nor a 2025 accident. Their
+`report_url` is null; the app shows the NTSB number and the CAROL search page instead. Scripted
+checks get HTTP 403 from CAROL, so links are verified in a browser; the 20-link spot-check runs
+from the app. First run, 2026-12-02 (the pipeline also ingested that day's monthly file:
+events 31,551, aircraft 32,111, every silver table reconciled): accident_facts 32,111 rows,
+10,344 with a report link, 25,037 with findings, 1,500 with predictions; cause_stats 4,665 rows.
+The refresh changed 1 of the 1,500 sampled narratives, which the next extraction run re-extracts
+(its `input_hash` no longer matches).
