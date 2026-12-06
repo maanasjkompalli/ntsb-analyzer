@@ -580,3 +580,35 @@ events 31,551, aircraft 32,111, every silver table reconciled): accident_facts 3
 10,344 with a report link, 25,037 with findings, 1,500 with predictions; cause_stats 4,665 rows.
 The refresh changed 1 of the 1,500 sampled narratives, which the next extraction run re-extracts
 (its `input_hash` no longer matches).
+
+**D-52. The app: the model plans and writes, pandas counts; gold exported as Parquet.**
+Implements D-19 and D-20. `ntsb-export-gold` (`gold/export.py`) is the last task of both jobs: it
+writes `accident_facts`, `cause_stats` and the `eval_*` tables as Parquet to the
+`ntsb.gold.exports` Volume (created if missing; absent tables skipped), downloaded once with
+`databricks fs cp -r dbfs:/Volumes/ntsb/gold/exports ./data/app` (2.6 MB on 2026-12-02; `data/` is
+gitignored). `app/streamlit_app.py` loads them with pandas: no Spark, no Databricks connection.
+Q&A (`qa/`) splits the work so the model never produces a number:
+- `qa/planner.py`: Claude Haiku 5.5 (effort `low`) turns the question into a plan through a
+  structured output whose enums are the real label values (phases, engine groups 0/1/2/3+,
+  aircraft category codes, vmc/imc, the 16 cause categories, basis any/cause/factor), plus years,
+  fatal-only, and an `unsupported` intent; only the question is sent.
+- `qa/data.py`: pandas filters `accident_facts`, ranks cause categories by aircraft (not findings),
+  with shares over the filtered aircraft that have findings on the chosen basis, and picks example
+  accidents (linked first, then most recent). It ranks from `accident_facts` rather than
+  `cause_stats` because year and fatal-only filters need row-level data; `cause_stats` stays in
+  gold for other consumers but the app does not read it.
+- `qa/answer.py`: Haiku writes a short answer from the question, the filters, the computed table
+  and the examples (with their probable-cause text, allowed for display, D-10), told to use no
+  other numbers and to cite with the given markdown links; accidents without a verified link
+  (before Oct 2016, D-51) are cited by NTSB number with the CAROL search page.
+About $0.001 per question (two Haiku calls). The key comes from `ANTHROPIC_API_KEY`, loaded from
+a gitignored `.env`, since the Databricks secret scope is readable only inside Databricks. The
+Eval tab shows the headline metrics per slice, the phase confusion matrix and per-category
+precision / recall from `gold.eval_*`, and the 50 disagreements with their narratives. Charts
+(Altair) follow the dataviz reference palette: the ranking is one series in one hue with share
+labels; the confusion matrix is a single-hue sequential ramp (light to dark on light surfaces,
+reversed on dark); precision vs recall uses categorical slots 1 and 2 in fixed order with a
+legend, validated by the palette script in both modes (CVD Delta E 24.7 light, 26.8 dark; all
+checks pass). Checked 2026-12-03: the app renders headless (Streamlit AppTest) with no exceptions
+in either tab or any eval slice, and report PDFs opened from answers showed the matching
+accidents (user check; the formal 20-link spot-check is still open).
