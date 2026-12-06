@@ -119,3 +119,9 @@ def test_disagreements_are_stable_and_unique():
     assert list(picked.kind) == ["phase"] * 3 + ["weather"] * 3  # no row picked twice
     again = disagreements(d, {"phase": 3, "weather": 5})
     assert list(picked.ev_id) == list(again.ev_id)
+
+
+def test_a_kind_without_disagreements_keeps_integer_keys():
+    picked = disagreements(rows({"pred_phase": "taxi"}, {}))  # no weather or category disagreements
+    assert list(picked.kind) == ["phase"]
+    assert picked["Aircraft_Key"].dtype == "int64"

@@ -34,6 +34,7 @@ ntsb-raw-to-bronze = "ntsb.bronze.raw_to_bronze:main"
 ntsb-bronze-to-silver = "ntsb.silver.bronze_to_silver:main"
 ntsb-extraction-sample = "ntsb.llm.sample:main"
 ntsb-extract = "ntsb.llm.extract:main"
+ntsb-eval = "ntsb.eval.run:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

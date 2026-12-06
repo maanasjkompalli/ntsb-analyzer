@@ -173,7 +173,11 @@ def disagreements(rows: pd.DataFrame, per_kind: dict[str, int] | None = None, se
     picked, seen = [], set()
     for kind, n in per_kind.items():
         candidates = _stable_order(rows[kinds[kind]], seed)
-        candidates = candidates[~candidates.apply(lambda r: (r.ev_id, r.Aircraft_Key) in seen, axis=1)].head(n)
+        # A typed boolean mask: an empty plain list would be read by pandas as "select no columns",
+        # and concatenating that column-less frame turns the integer key into float.
+        unseen = pd.Series([(e, k) not in seen for e, k in zip(candidates["ev_id"], candidates["Aircraft_Key"])],
+                           index=candidates.index, dtype=bool)
+        candidates = candidates[unseen].head(n)
         seen |= {(r.ev_id, r.Aircraft_Key) for r in candidates.itertuples()}
         picked.append(candidates.assign(kind=kind))
     return pd.concat(picked, ignore_index=True) if picked else rows.head(0).assign(kind=[])

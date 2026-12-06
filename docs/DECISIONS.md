@@ -517,3 +517,38 @@ for comparison. For the manual review (D-16), 50 in-scope disagreements (20 phas
 categories, no row twice) are chosen in a stable hash order. Metric math is pandas on the
 driver: the eval rows are 1,500 small rows. The Python `F.instr` takes only a literal search
 string, so the per-quote verbatim check is a SQL `transform` with `instr`.
+
+**D-50. Eval job: gold.eval_* rebuilt each run; first results for Haiku 5.5 / prompt v1.**
+`ntsb-eval` (`eval/run.py`) is the `eval` task of `ntsb-extraction`, after `extract`. It grades
+the latest successful answers (`latest_answers`) for one model and prompt version and overwrites
+`gold.eval_rows` (one row per graded aircraft), `gold.eval_metrics` (slice x field x class x
+metric, value and support; undefined rates are null, not NaN), `gold.eval_confusion_phase` (rows
+and weighted rows per NTSB x model phase) and `gold.eval_disagreements` (the D-16 review set, with
+the narrative), each tagged with `model` and `prompt_version`. It makes no API calls, so it is
+free to rerun; on Databricks it creates `ntsb.gold` if missing. `eval_rows` is written first and
+read back, and the stored table feeds the metrics and the disagreements join: the lazy plan
+behind it (7 joins plus array transforms) was otherwise recomputed for each use, and nesting it in
+another join stalled the optimizer in the long-lived local test session. Sample run, 2026-12-02 (1,480
+rows plus the 20-row trial: 1,500 answered, no errors, $0.63 in all, 9 minutes; 4,504 factors;
+225 aircraft with none). Weighted results, slice `all`:
+- Phase: accuracy 0.732 (unweighted 0.673), coverage 0.949, 0.771 when answered, macro F1 0.579.
+  Largest confusions are adjacent phases: takeoff -> initial_climb 38, maneuvering -> enroute 29,
+  landing -> approach 23, approach -> landing 15, initial_climb -> takeoff 14; `unknown` for 63.
+- Weather: accuracy 0.449, coverage 0.456, 0.983 when answered. The model is right when it
+  commits but most narratives do not state the conditions (the label comes from the weather
+  report, not the text); on `accf` rows accuracy is 0.045.
+- Engine count: accuracy 0.855, coverage 0.867, 0.987 when answered; `accf` 0.625.
+- Categories: micro precision 0.571, recall 0.725, F1 0.639, macro F1 0.507: the model lists more
+  categories than the NTSB codes. Best F1: aircraft_control_performance 0.79, weather 0.78,
+  fuel_fluids 0.75, personnel_task_performance 0.72; worst: other 0.21, aircraft_structure 0.22,
+  organizational 0.24, maintenance and personnel_experience_knowledge (precision about 0.25);
+  undetermined precision 0.78, recall 0.25.
+- Cause vs factor (2008-2020): causes micro F1 0.57; factors micro F1 0.13 (precision 0.07): the
+  NTSB codes most findings as causes, while the model calls many issues factors.
+- Evidence: 92.4% of quotes verbatim; category precision 0.60 for verbatim quotes, 0.56 otherwise.
+- Slices: `no_leak_flag` within 0.005 of `all` everywhere (16 flagged rows); `accf` (166 rows)
+  better on phase (0.824 vs 0.718) and categories, worse on weather and engine count, which the
+  short summaries leave out.
+Candidates for prompt v2: phase boundary definitions (takeoff vs initial climb, maneuvering vs
+enroute, approach vs landing), the NTSB's cause vs factor convention, and when to use
+`undetermined`; weather coverage is largely limited by the text.

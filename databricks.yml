@@ -61,6 +61,14 @@ resources:
             entry_point: ntsb-extract
             parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml",
                          "--limit", "{{job.parameters.limit}}"]
+        - task_key: eval  # free: joins and arithmetic, no API calls (D-50)
+          depends_on:
+            - task_key: extract
+          environment_key: ntsb
+          python_wheel_task:
+            package_name: ntsb_analyzer
+            entry_point: ntsb-eval
+            parameters: ["--conf", "${workspace.file_path}/conf/databricks.yaml"]
       environments:
         - environment_key: ntsb
           spec:
